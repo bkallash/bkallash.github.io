@@ -24,7 +24,7 @@ const p = t.projects[slug];
     />
   </div>
   <p class="mt-4 text-sm text-muted">
-    {'folio' in project ? t.caseStudy.folio : t.caseStudy.inDev}
+    {'folio' in project ? t.caseStudy.folio : 'live' in project ? t.work.live : t.caseStudy.inDev}
   </p>
   <h3 class="mt-1 text-lg font-medium">
     {p.title}

@@ -19,7 +19,7 @@ Something Bayan built: what it does, who it was for, the stack, and the outcome.
 _Avoid_: experience, job
 
 **Featured Project**:
-A recent, substantial Project with its own **Case Study** page. Currently the Invoice extractor, the Regulation chat and Fluentia. A Project gets promoted to Featured when it's bigger or newer than the current ones, and older ones move down to Minor.
+A recent, substantial Project with its own **Case Study** page. Currently the Invoice extractor, the Regulation chat and CV Tailor. A Project gets promoted to Featured when it's bigger or newer than the current ones, and older ones move down to Minor.
 
 **Folio**:
 The system Bayan built for Itqan Consulting. It is not a Project itself. It contains two Projects, the Invoice extractor and the Regulation chat, and each of their Case Studies says it is part of Folio.
