@@ -60,9 +60,11 @@ const arrow = 'inline-block text-muted rtl:-scale-x-100';
               <p class="mt-1 text-sm text-muted/80">{m.stack.join(' · ')}</p>
             </div>
             <p class="flex gap-5">
-              <a href={m.code} target="_blank" rel="noopener" class="text-muted transition-colors hover:text-fg">
-                {t.work.code} <span class={arrow} aria-hidden="true">↗</span>
-              </a>
+              {'code' in m && (
+                <a href={m.code} target="_blank" rel="noopener" class="text-muted transition-colors hover:text-fg">
+                  {t.work.code} <span class={arrow} aria-hidden="true">↗</span>
+                </a>
+              )}
               {'live' in m && (
                 <a href={m.live} target="_blank" rel="noopener" class="text-muted transition-colors hover:text-fg">
                   {t.work.live} <span class={arrow} aria-hidden="true">↗</span>

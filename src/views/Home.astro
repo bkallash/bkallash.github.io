@@ -10,7 +10,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = copy[lang];
 const a = t.about;
-const selected: Slug[] = ['invoice-ocr', 'zakat-chat'];
+const selected: Slug[] = ['cv-tailor', 'invoice-ocr', 'zakat-chat'];
 const contacts = [
   { label: t.contact.email, value: links.email, href: `mailto:${links.email}`, ltr: true },
   { label: t.contact.whatsapp, value: t.contact.whatsappValue, href: links.whatsapp },
@@ -70,7 +70,7 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
         {t.home.allProjects} <span class="inline-block rtl:-scale-x-100" aria-hidden="true">→</span>
       </a>
     </div>
-    <div class="mt-8 grid gap-12 sm:grid-cols-2 sm:gap-8">
+    <div class="mt-8 grid gap-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
       {selected.map((slug) => <ProjectCard lang={lang} slug={slug} />)}
     </div>
   </section>

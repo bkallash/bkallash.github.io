@@ -23,10 +23,10 @@ export const featured = [
     stack: ['PageIndex', 'OpenRouter', 'FastAPI', 'React + TypeScript', 'MCP server', 'SSE streaming'],
   },
   {
-    slug: 'fluentia',
-    inDev: true,
-    shots: ['fluentia-desk', 'fluentia-dashboard', 'fluentia-scenarios'],
-    stack: ['Laravel', 'React + Inertia', 'TypeScript', 'Gemini', 'Eval set'],
+    slug: 'cv-tailor',
+    live: 'https://ats-cv-mcp.cvtailor-app.workers.dev/',
+    shots: ['cvtailor-hero', 'cvtailor-demo.mp4'],
+    stack: ['MCP server', 'TypeScript', 'Cloudflare Workers', 'Durable Objects (SQLite)', 'OAuth 2.1', '.docx engine'],
   },
 ] as const;
 
@@ -34,9 +34,9 @@ export type Slug = (typeof featured)[number]['slug'];
 
 export const capabilities: { key: 'ai' | 'agents' | 'web' | 'systems'; projects: Slug[] }[] = [
   { key: 'ai', projects: ['invoice-ocr', 'zakat-chat'] },
-  { key: 'agents', projects: ['fluentia'] },
-  { key: 'web', projects: ['fluentia', 'invoice-ocr'] },
-  { key: 'systems', projects: ['invoice-ocr', 'zakat-chat'] },
+  { key: 'agents', projects: ['cv-tailor'] },
+  { key: 'web', projects: ['cv-tailor', 'invoice-ocr'] },
+  { key: 'systems', projects: ['cv-tailor', 'invoice-ocr', 'zakat-chat'] },
 ];
 
 export const minor = [
@@ -47,6 +47,7 @@ export const minor = [
     code: 'https://github.com/bkallash/form-generator',
     live: 'https://formgenerator.me/',
   },
+  { key: 'fluentia', name: 'Fluentia', stack: ['Laravel', 'React + Inertia', 'Gemini'] },
   { key: 'cinematch', name: 'CineMatch', stack: ['Python', 'FastAPI', 'Embeddings'], code: 'https://github.com/bkallash/cinematch' },
   { key: 'receiptsnap', name: 'ReceiptSnap', stack: ['Laravel', 'React', 'OCR'], code: 'https://github.com/bkallash/receipt-snap' },
 ] as const;
