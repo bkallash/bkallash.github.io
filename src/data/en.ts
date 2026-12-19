@@ -123,7 +123,6 @@ const en = {
         { value: '3', label: 'AI ecosystems', note: 'Works inside Claude, ChatGPT, and Gemini, plus coding agents' },
       ],
       captions: [
-        'The CV Tailor landing page.',
         'The chat flow: a job description goes in, a tailored .docx comes out, inside Claude.',
       ],
     },

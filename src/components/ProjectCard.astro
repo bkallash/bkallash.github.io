@@ -15,7 +15,7 @@ const p = t.projects[slug];
 <a href={href(lang, `/work/${slug}`)} class="on-scroll group block">
   <div data-shot={slug} class="overflow-hidden rounded-lg border border-line transition-colors duration-300 group-hover:border-white/30">
     <img
-      src={`/img/${project.shots[0]}.webp`}
+      src={`/img/${project.shots[0].replace('.mp4', '-poster')}.webp`}
       alt=""
       width="1600"
       height="1000"
