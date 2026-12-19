@@ -25,7 +25,7 @@ export const featured = [
   {
     slug: 'cv-tailor',
     live: 'https://ats-cv-mcp.cvtailor-app.workers.dev/',
-    shots: ['cvtailor-chat', 'cvtailor-cv', 'cvtailor-fit'],
+    shots: ['cvtailor-hero', 'cvtailor-demo.mp4'],
     stack: ['MCP server', 'TypeScript', 'Cloudflare Workers', 'Durable Objects (SQLite)', 'OAuth 2.1', '.docx engine'],
   },
 ] as const;

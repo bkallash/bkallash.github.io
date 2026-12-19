@@ -123,9 +123,8 @@ const en = {
         { value: '3', label: 'AI ecosystems', note: 'Works inside Claude, ChatGPT, and Gemini, plus coding agents' },
       ],
       captions: [
-        'The chat flow: an old CV turns into a tailored application inside the user’s AI.',
-        'A generated CV kept in the user’s own .docx design.',
-        'The fit check showing matched and missing must-have requirements for a job.',
+        'The CV Tailor landing page.',
+        'The chat flow: a job description goes in, a tailored .docx comes out, inside Claude.',
       ],
     },
   },
