@@ -51,9 +51,12 @@ const en = {
   process: {
     title: 'From problem to working AI',
     steps: [
-      { name: 'Tell me the problem', text: 'A short message is enough. You don’t need the technical details.' },
-      { name: 'Get a plan and a price', text: 'You see what I’ll build and what it costs. Nothing starts until you approve.' },
-      { name: 'Test it, then launch', text: 'We try it on your real cases first. After launch I fix problems and adjust it as you need.' },
+      { name: 'We talk about the problem', text: 'You show me how the work is done today and what slows it down. No technical details needed.' },
+      { name: 'We agree on the goal', text: 'One clear result, like replies in minutes instead of hours. You get a plan and a price, and nothing starts until you approve.' },
+      { name: 'We write the exam', text: 'Real examples from your work, with the right answers. This is the exam the AI has to pass.' },
+      { name: 'I build it', text: 'I connect the AI to the files and tools you already use, so it fits the way you work.' },
+      { name: 'The AI takes the exam', text: 'You see how it scores on your own examples before anyone relies on it.' },
+      { name: 'We check it paid off', text: 'After launch we compare it with the goal: time saved, money earned, mistakes avoided. If a problem shows up, I fix it.' },
     ],
   },
 

@@ -20,6 +20,15 @@ const threads = [
   { art: 'agents', color: 'tomato', project: 'invoice-ocr' },
   { art: 'product', color: 'leaf', project: 'cv-tailor' },
 ] as const satisfies { art: string; color: string; project: Slug }[];
+// One small drawing per step of the process. The exam sheet is empty when it is written and ticked when it is taken.
+const stepArt = [
+  'M7 9h34v23H23l-9 9v-9H7zM14 17h20M14 24h12',
+  'M22 9a17 17 0 1 0 17 17M22 18a8 8 0 1 0 8 8M22 26 40 8M32 8h8v8',
+  'M10 6h28v36H10zM16 13h5v5h-5zM26 15.5h7M16 22h5v5h-5zM26 24.5h7M16 31h5v5h-5zM26 33.5h7',
+  'M7 25h16v16H7zM25 25h16v16H25zM16 7h16v16H16z',
+  'M10 6h28v36H10zM15 15l3 3 5-6M27 15.5h6M15 24l3 3 5-6M27 24.5h6M15 33l3 3 5-6M27 33.5h6',
+  'M7 7v34h34M13 32l9-10 7 6 11-15M32 13h8v8',
+];
 const mail = `mailto:${links.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(c.message)}`;
 const more = [
   { label: c.upwork, href: links.upwork },
@@ -120,13 +129,16 @@ const said = t.why.say.split(' ').map((w) => w.match(/^(.*)\{(.+)\}(.*)$/)?.slic
 
   <section id="process" class="fade-rule py-20 sm:py-24">
     <h2 class={title}>{t.process.title}</h2>
-    <ol class="steps mt-12 grid gap-10 lg:grid-cols-3 lg:gap-0">
+    <ol class="steps mt-12">
       {
         t.process.steps.map((s, i) => (
-          <li style={`--i:${i}`} class="relative pt-8 lg:pe-10">
+          <li class="step">
+            <span class="slip" aria-hidden="true"><svg viewBox="0 0 48 48"><path pathLength="1" d={stepArt[i]} /></svg></span>
             <span class="track" aria-hidden="true" />
-            <h3 class="display text-2xl">{s.name}</h3>
-            <p class="mt-2 max-w-[36ch] text-muted text-pretty">{s.text}</p>
+            <div>
+              <h3 class="display text-2xl">{s.name}</h3>
+              <p class="mt-2 max-w-[36ch] text-muted text-pretty">{s.text}</p>
+            </div>
           </li>
         ))
       }
@@ -235,12 +247,28 @@ const said = t.why.say.split(' ').map((w) => w.match(/^(.*)\{(.+)\}(.*)$/)?.slic
   .term { color: var(--c); }
   .term svg { display: inline-block; width: .82em; margin-inline-end: .22em; vertical-align: -.06em; overflow: visible; fill: currentColor; stroke: currentColor; stroke-width: .6; stroke-linejoin: round; }
 
-  /* Process: one line that lights up step by step as the section scrolls in. */
-  .steps { view-timeline-name: --steps; }
-  .track { position: absolute; inset-inline: 0; top: 0; height: 2px; background: var(--color-line); }
-  .track::before { content: ''; position: absolute; inset: 0; background: var(--color-marigold); transform-origin: left; }
-  :global([dir='rtl']) .track::before { transform-origin: right; }
-  .track::after { content: ''; position: absolute; inset-inline-start: 0; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-marigold); box-shadow: 0 0 0 5px var(--color-bg); }
+  /* Process: one line runs from slip to slip. Side by side, it leaves at the edge of the window and comes back in for the next row, like reading. */
+  .steps { display: grid; gap: 2.75rem 0; }
+  .step { --col: 0; position: relative; display: grid; grid-template-columns: 4rem 1fr; column-gap: 1.25rem; view-timeline-name: --step; }
+  .slip { display: block; width: 4rem; height: 4rem; padding: .7rem; background: var(--color-cream); clip-path: polygon(2% 5%, 97% 0, 100% 96%, 0 100%); }
+  .step:nth-child(even) .slip { clip-path: polygon(0 0, 100% 4%, 96% 100%, 4% 96%); }
+  .step:last-child .slip { background: var(--color-marigold); }
+  .slip svg { width: 100%; fill: none; stroke: var(--color-bg); stroke-width: 2.75; stroke-linecap: round; stroke-linejoin: round; }
+  .track { position: absolute; inset-inline-start: calc(2rem - 1px); top: 4.5rem; bottom: -2.25rem; width: 2px; background: var(--color-line); }
+  .track::before { content: ''; position: absolute; inset: 0; background: var(--color-marigold); transform-origin: top; }
+  .step:last-child .track { display: none; }
+  @media (min-width: 64rem) {
+    .steps { grid-template-columns: repeat(3, 1fr); row-gap: 4rem; }
+    .step { display: block; padding-inline-end: 2.5rem; }
+    .step:nth-child(3n + 2) { --col: 1; }
+    .step:nth-child(3n) { --col: 2; }
+    .slip { margin-bottom: 1.5rem; }
+    .track { inset-inline: 4.75rem .75rem; top: calc(2rem - 1px); bottom: auto; width: auto; height: 2px; }
+    .track::before, .step:nth-child(4)::before { transform-origin: left; }
+    :global([dir='rtl']) :is(.track, .step:nth-child(4))::before { transform-origin: right; }
+    .step:nth-child(3) .track { inset-inline-end: calc(150% - 50vw); }
+    .step:nth-child(4)::before { content: ''; position: absolute; top: calc(2rem - 1px); inset-inline: calc(150% - 50vw) calc(100% + .75rem); height: 2px; background: var(--color-marigold); }
+  }
 
   /* A sheet of coloured paper, cut by hand, from one edge of the window to the other. */
   .paper { --ink: var(--color-bg); color: var(--color-bg); }
@@ -269,13 +297,17 @@ const said = t.why.say.split(' ').map((w) => w.match(/^(.*)\{(.+)\}(.*)$/)?.slic
     details { interpolate-size: allow-keywords; }
 
     @supports (animation-timeline: view()) {
-      .track::before {
-        animation-name: draw;
-        animation-timing-function: linear;
+      .slip, .slip path, .track::before, .step::before {
+        animation-timing-function: ease-out;
         animation-fill-mode: both;
-        animation-timeline: --steps;
-        animation-range: cover calc(18% + var(--i) * 8%) cover calc(26% + var(--i) * 8%);
+        animation-timeline: --step;
       }
+      .slip { animation-name: place; animation-range: cover calc(10% + var(--col) * 8%) cover calc(15% + var(--col) * 8%); }
+      .slip path { stroke-dasharray: 1; animation-name: trace; animation-range: cover calc(12% + var(--col) * 8%) cover calc(25% + var(--col) * 8%); }
+      .track::before { animation-name: grow; animation-range: cover calc(14% + var(--col) * 8%) cover calc(20% + var(--col) * 8%); }
+      .step::before { animation-name: draw; animation-range: cover 4% cover 11%; }
+      @media (min-width: 64rem) { .track::before { animation-name: draw; } }
+      @media (max-width: 63.99rem) { .track::before { animation-range: cover 16% cover 34%; } }
       .said, .term path {
         --at: calc(11% + var(--i) / var(--n) * 28%);
         animation-timing-function: linear;
@@ -287,6 +319,7 @@ const said = t.why.say.split(' ').map((w) => w.match(/^(.*)\{(.+)\}(.*)$/)?.slic
       .term path { stroke-dasharray: 1; animation-name: trace, fill; animation-range: cover var(--at) cover calc(var(--at) + 9%), cover calc(var(--at) + 7%) cover calc(var(--at) + 12%); }
     }
   }
+  @keyframes place { from { opacity: 0; transform: translateY(10px) rotate(-6deg); } }
   @keyframes read { from { opacity: .2; } }
   @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes fill { from { fill-opacity: 0; } }

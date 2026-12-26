@@ -12,28 +12,34 @@ const { name, now, class: cls } = Astro.props;
 const a = art[name];
 ---
 
-<svg class:list={['art', { run: now, upright: a.upright }, cls]} viewBox={`0 0 ${a.w} ${a.h}`} aria-hidden="true">
+<svg class:list={['art', { run: now }, cls]} viewBox={`0 0 ${a.w} ${a.h}`} aria-hidden="true">
   {a.cuts.map((c, i) => <path class="cut" style={`--i:${i}`} fill={`var(--color-${c.fill})`} d={smooth(c.pts, true)} />)}
   <g class="ink">
     {a.runsIn && <path class="before" d={`M-1600 ${a.runsIn}H0`} />}
     <path class="draw" pathLength="1" d={smooth(a.line)} />
     {a.extra && <path class="late" d={a.extra} />}
+    {a.ticks?.map(([x, y], i) => <path class="tick" style={`--i:${i}`} pathLength="1" d={`M${x - 7} ${y + 1}l5 5 9-11`} />)}
   </g>
 </svg>
 
 <style>
   .art { display: block; width: 100%; height: auto; overflow: visible; }
-  :global([dir='rtl']) .art:not(.upright) { transform: scaleX(-1); }
+  :global([dir='rtl']) .art { transform: scaleX(-1); }
   .ink { fill: none; stroke: var(--ink, var(--color-cream)); stroke-width: var(--ink-width, 5); stroke-linecap: round; stroke-linejoin: round; }
+  /* The drawing mirrors in Arabic; a tick doesn't. */
+  .tick { transform-box: fill-box; transform-origin: center; }
+  :global([dir='rtl']) .tick { scale: -1 1; }
   .cut { transform-box: fill-box; transform-origin: center; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .draw { stroke-dasharray: 1; }
+    .draw, .tick { stroke-dasharray: 1; }
     .armed:not(.run) .draw { stroke-dashoffset: 1; }
-    .armed:not(.run) :is(.cut, .late, .before) { opacity: 0; }
+    .armed:not(.run) :is(.cut, .late, .before, .tick) { opacity: 0; }
     .run .draw { animation: ink 1.7s cubic-bezier(.5, .1, .3, 1) both; }
     /* Pointing at a service draws it again. "ink" stays in the list, so it doesn't replay when the pointer leaves. */
     :global(.service:hover) .run .draw { animation: ink 1.7s cubic-bezier(.5, .1, .3, 1) both, again 1.3s cubic-bezier(.5, .1, .3, 1) both; }
+    .run .tick { animation: ink .35s calc(1.5s + var(--i) * .28s) both, show .01s calc(1.5s + var(--i) * .28s) both; }
+    :global(.service:hover) .run .tick { animation: ink .35s calc(1.5s + var(--i) * .28s) both, show .01s calc(1.5s + var(--i) * .28s) both, again .35s calc(1.1s + var(--i) * .28s) both; }
     .run .cut { animation: pop .55s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 90ms) both; }
     .run .before { animation: show .3s both; }
     .run .late { animation: show .4s 1s both; }
