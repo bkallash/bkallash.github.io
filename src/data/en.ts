@@ -16,34 +16,52 @@ const en = {
 
   home: {
     title: 'Bayan Kallash · AI engineer for agents, RAG and AI features',
-    headline: 'I design and build AI systems for your product and your team.',
-    line: 'Agents that carry out multi-step work, assistants that answer from your own data (RAG), and AI features inside the app you already run. I design the system, build it, and test it on real cases.',
+    description: 'AI engineer. I build AI that knows your data, uses your tools and works inside your product: agents, RAG systems and AI features.',
+    headline: 'AI is impressive, until you ask it about your business.',
+    line: 'I’m Bayan, an AI engineer. I build AI that knows your data, uses your tools and works inside your product.',
     cta: 'Tell me about your project',
-    see: 'See what I build',
-    // The hero diagram, in reading order: request, agent, its three moves, result. Positions live in Home.astro.
-    system: ['A question or a task', 'AI agent plans the steps', 'Searches your data', 'Uses your tools', 'Asks you if unsure', 'A checked answer or a finished task'],
-    selected: 'Selected projects',
+    see: 'See how it works',
+    selected: 'Here is how that looks in real projects',
     allProjects: 'See all projects',
+    who: 'Who you would work with',
+    whoLine: 'I’m Bayan. I design the system, build it and stay with it after launch, so you deal with one person from the first message to the finished product.',
+    whoMore: 'My experience, education and background',
   },
 
-  services: {
-    title: 'What I can build for you',
-    items: {
-      agents: { name: 'AI agents and multi-agent systems', line: 'AI that does more than chat. Agents plan the steps, use your tools and finish the task. Several can split the work and check each other, and a person approves where it matters.' },
-      rag: { name: 'RAG: assistants that know your data', line: 'The AI looks things up in your own documents before it answers. People ask in plain words and get a short answer with the exact source, so anyone can check it.' },
-      features: { name: 'AI features inside your product', line: 'Chat, recommendations, document reading, writing feedback. I add them to the app you already run and shape them around what your users are trying to do.' },
-      systems: { name: 'Complete AI products', line: 'From the first design to launch: the architecture, the backend, the screens people use, and the tests that measure how well the AI does its job.' },
-    },
+  // The home page is one story. The hero is step 0; each chapter moves the example conversation one step further.
+  story: {
+    builds: 'What I build here',
+    chapters: [
+      { name: 'You have probably seen this before.', text: 'You try an AI tool and it writes beautifully. Then a real question comes in, about your rules, your orders, your customers, and it guesses. So the AI stays a demo and nothing in the business changes.' },
+      { name: 'First, it learns your business.', text: 'I connect the AI to your own documents and data. Now it looks things up before it answers and shows where the answer came from. Engineers call this RAG.', builds: 'RAG assistants, search across your documents, reading of scans and PDFs' },
+      { name: 'Then it gets to work.', text: 'An answer helps. A finished task helps more. AI agents plan the steps, use your tools and see the job through, alone or as a team. When a decision is yours to make, they stop and ask.', builds: 'AI agents, multi-agent systems, MCP servers and tool connections' },
+      { name: 'It moves into your product.', text: 'Your customers never have to open another tab. I build the AI into the app you already run, from the screens to the servers behind them. If there is no app yet, I build that too.', builds: 'AI chat, recommendations, writing feedback, complete web apps' },
+      { name: 'And it earns your trust before launch.', text: 'I test it on real questions from your business, find where it falls short and fix that before your customers see it. You launch something you have watched work.', builds: 'test sets, evaluation, system design that recovers from failures' },
+    ],
+    // The example conversation on the pinned screen.
+    alt: 'Example from an online shop. A customer asks to return an order. A generic AI guesses, then a connected AI answers from the shop’s own policy, prepares the return, asks for approval, appears inside the shop’s app, and is tested on real questions.',
+    label: 'Example: an online shop',
+    field: 'Ask anything',
+    question: 'Can I still return my order?',
+    guess: 'Most shops accept returns within 30 days. It depends on the shop, so please check their policy.',
+    missing: [['Your return policy', 'never read it'], ['Your orders', 'can’t see them'], ['Your app', 'not connected']],
+    solved: 'read, source shown above',
+    answer: 'Yes. You can return it for free within 14 days of delivery.',
+    source: 'Return policy, section 3',
+    actions: ['Found the order', 'Delivered 6 days ago, so it qualifies', 'Return label is ready', 'Refund is waiting for your OK'],
+    app: 'Your app',
+    tests: 'Tested on real questions',
+    results: [['Return after 10 days', 'Correct'], ['Return after 20 days', 'Correct'], ['Damaged item', 'Wrong at first, now fixed'], ['Upset customer', 'Handed to a person']],
   },
 
   process: {
-    title: 'How we would work together',
+    title: 'What happens after you write to me',
     gets: 'You get',
     steps: [
-      { name: 'Understand the problem', text: 'We look at what you want to build or fix, who will use it, and what a good result looks like.', get: 'a written brief with the scope, the goals and how we measure success' },
-      { name: 'Design the system', text: 'I work out where AI helps, what data and models it needs, and how it connects to what you have.', get: 'a design to approve before anything is built' },
-      { name: 'Build in small parts', text: 'Working pieces arrive in short cycles, so you see progress early.', get: 'working software in regular releases' },
-      { name: 'Test on real cases', text: 'I measure the AI against real examples from your work and improve what falls short.', get: 'results you can check yourself' },
+      { name: 'We find the real problem', text: 'We look at what you want to build or fix, who will use it, and what a good result looks like.', get: 'a written brief with the scope, the goals and how we measure success' },
+      { name: 'I design the system', text: 'I work out where AI helps, what data and models it needs, and how it connects to what you have.', get: 'a design to approve before anything is built' },
+      { name: 'I build in small parts', text: 'Working pieces arrive in short cycles, so you see progress early.', get: 'working software in regular releases' },
+      { name: 'We test on real cases', text: 'I measure the AI against real examples from your work and improve what falls short.', get: 'results you can check yourself' },
     ],
   },
 
@@ -162,20 +180,33 @@ const en = {
 
   about: {
     title: 'About',
-    bio: [
-      'I’m Bayan, an AI engineer. I design and build agentic systems, RAG systems and AI features for clients, working remotely in Arabic and English. I start with the problem, explain things in plain words, and ship on schedule.',
-      'For technical teams: multi‑agent workflows, retrieval, tool use and MCP servers, evaluation against test sets, and the full stack around them, including APIs, interfaces, job queues and failure recovery.',
+    headline: 'Hi, I’m Bayan.',
+    intro: [
+      'I’m an AI engineer from Palestine. I design and build agentic systems, RAG systems and AI features for clients, working remotely in Arabic and English.',
+      'I build the AI and the software around it: the backend, the database, the screens people use. That means one person can take your idea from the first sketch to a working product.',
+      'I have one rule that runs through my projects: AI should show where its answer came from, and leave a gap when it doesn’t know.',
     ],
-    education: 'Education',
-    degree: 'B.Sc. Software Development, Islamic University of Gaza',
-    courses: 'Also: Advanced Web Development Bootcamp (UCASTI) · SPOCS Agentic AI course',
+    experience: 'Experience',
+    jobs: [
+      { name: 'AI Engineer, freelance', place: 'Itqan Consulting, Jeddah, Saudi Arabia', when: 'Sep 2026 to now', text: 'I designed and built Folio, an AI system for a consulting firm. It reads scanned invoices, sends doubtful ones to a person, and answers staff questions about Saudi tax rules in Arabic with the source beside each point.', projects: ['invoice-ocr', 'zakat-chat'] },
+      { name: 'My own AI products', place: 'Personal projects', when: '', text: 'I build products of my own to try ideas end to end: a CV writer that works inside Claude, ChatGPT and Gemini, a writing coach with seven AI reviewers, and smaller tools for forms, films and receipts.', projects: ['cv-tailor'] },
+    ],
+    education: 'Education and training',
+    studies: [
+      { name: 'B.Sc. Software Development', place: 'Islamic University of Gaza', when: 'Sep 2022 to now', text: 'Average of 90.57%, in the top 3 of my class. Software architecture, data structures, algorithms, databases and web engineering.' },
+      { name: 'Agentic AI, specialised track', place: 'SPOCS', when: 'Jul 2025 to Oct 2026', text: 'How to design AI agents, connect them to tools, make several work together, and measure how well they do.' },
+      { name: 'Advanced Laravel Bootcamp', place: 'UCAS Technology Incubator (UCASTI)', when: 'May 2026 to now', text: 'Full-stack web development: databases, sign-in, APIs and deployment.' },
+    ],
+    skills: 'Skills',
     built: 'Built with',
     also: 'Also use',
+    languages: 'Languages',
+    languageList: 'Arabic (native), English (C1)',
   },
 
   contact: {
-    title: 'What do you want to build?',
-    line: 'Describe the idea or the problem in a sentence or two. I’ll tell you plainly whether AI is the right fit.',
+    title: 'Let’s build the AI that knows your business.',
+    line: 'Tell me the idea or the problem in a sentence or two. I’ll tell you plainly whether AI is the right fit.',
     subject: 'An AI project',
     message: 'Hi Bayan, I have an AI project in mind: ',
     email: 'Email',

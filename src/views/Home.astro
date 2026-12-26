@@ -1,30 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import ServiceArt from '../components/ServiceArt.astro';
+import StoryScreen from '../components/StoryScreen.astro';
 import { copy, href, type Lang } from '../data/i18n';
-import { links, skills, type Slug } from '../data/shared';
+import { links, type Slug } from '../data/shared';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = copy[lang];
-const a = t.about;
 const c = t.contact;
 const selected: Slug[] = ['cv-tailor', 'invoice-ocr', 'zakat-chat'];
-const services = ['agents', 'rag', 'features', 'systems'] as const;
-// Hero diagram nodes, in the order of t.home.system. x is % of the width, y is px; from = where it drifts in: x (%), y (px), tilt (deg).
-const nodes = [
-  { x: 50, y: 28, from: [-28, 62, -10] },
-  { x: 50, y: 132, from: [22, -72, 9], kind: 'agent' },
-  { x: 17, y: 252, from: [11, -46, 12] },
-  { x: 50, y: 252, from: [16, -82, -8] },
-  { x: 83, y: 252, from: [-5, 48, -12], kind: 'person' },
-  { x: 50, y: 372, from: [-14, -27, 8] },
-];
-// Wires between them, on a 100 x 400 grid.
-const wires = 'M50 50V350M50 194H24Q17 194 17 208V298Q17 312 24 312H50M50 194H76Q83 194 83 208V298Q83 312 76 312H50';
 const mail = `mailto:${links.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(c.message)}`;
 const primary = [
   { label: c.whatsapp, value: c.whatsappValue, href: `${links.whatsapp}?text=${encodeURIComponent(c.message)}` },
@@ -36,55 +23,40 @@ const more = [
   { label: c.github, href: links.github },
 ];
 const title = 'text-gradient text-3xl font-medium text-balance sm:text-4xl ltr:tracking-tight';
-const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
 ---
 
-<Base lang={lang} title={t.home.title} description={t.home.line}>
-  <section class="grid items-center gap-16 pt-14 pb-24 sm:pt-20 lg:min-h-[min(46rem,calc(100dvh-5rem))] lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:pt-6 lg:pb-20">
-    <div>
-      <h1 data-reveal style="--i:1" class="text-gradient text-[2.6rem] leading-[1.08] font-medium text-balance ltr:tracking-tight sm:ltr:text-6xl sm:rtl:text-5xl">{t.home.headline}</h1>
-      <p class="mt-7 max-w-[46ch] text-lg text-pretty sm:text-xl">
-        {t.home.line.split(' ').map((w, i) => <><span class="word" style={`--i:${i}`}>{w}</span>{' '}</>)}
-      </p>
-      <p data-reveal style="--i:9" class="mt-10 flex flex-wrap gap-3 text-base">
-        <a href="#contact" class="btn">{t.home.cta}</a>
-        <a href="#services" class="btn-quiet">{t.home.see}</a>
-      </p>
-    </div>
+<Base lang={lang} title={t.home.title} description={t.home.description}>
+  <div class="story lg:grid lg:grid-cols-[1fr_1fr] lg:gap-x-16">
+    <section class="flex flex-col justify-center pt-14 pb-14 lg:min-h-[calc(100dvh-4.5rem)] lg:pt-0 lg:pb-16">
+      <div>
+        <h1 data-reveal style="--i:1" class="text-gradient text-[2.6rem] leading-[1.08] font-medium text-balance ltr:tracking-tight sm:ltr:text-6xl sm:rtl:text-5xl">{t.home.headline}</h1>
+        <p class="mt-7 max-w-[42ch] text-lg text-pretty sm:text-xl">
+          {t.home.line.split(' ').map((w, i) => <><span class="word" style={`--i:${i}`}>{w}</span>{' '}</>)}
+        </p>
+        <p data-reveal style="--i:9" class="mt-10 flex flex-wrap gap-3 text-base">
+          <a href="#contact" class="btn">{t.home.cta}</a>
+          <a href="#services" class="btn-quiet">{t.home.see}</a>
+        </p>
+      </div>
+    </section>
 
-    <div class="system">
-      <svg viewBox="0 0 100 400" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <path d={wires} />
-      </svg>
-      <ol>
-        {
-          t.home.system.map((label, i) => {
-            const { x, y, from, kind } = nodes[i];
-            return (
-              <li class={kind} style={`--i:${i};left:${lang === 'ar' ? 100 - x : x}%;top:${y}px;--x:${from[0]};--y:${from[1]}px;--r:${from[2]}deg`}>
-                <span>{label}</span>
-              </li>
-            );
-          })
-        }
-      </ol>
-    </div>
-  </section>
+    <div class="pin"><StoryScreen lang={lang} /></div>
 
-  <section id="services" class="fade-rule py-20 sm:py-24">
-    <h2 class={title}>{t.services.title}</h2>
-    <ul class="panel relative mt-10 grid overflow-hidden rounded-2xl border border-line sm:grid-cols-2">
+    <ol>
       {
-        services.map((key) => (
-          <li class="border-line p-6 not-first:border-t sm:p-9 sm:even:border-s sm:nth-2:border-t-0">
-            <ServiceArt name={key} />
-            <h3 class="mt-8 text-xl font-medium sm:text-2xl">{t.services.items[key].name}</h3>
-            <p class="mt-3 max-w-[52ch] text-base text-muted text-pretty">{t.services.items[key].line}</p>
+        t.story.chapters.map((ch, i) => (
+          <li id={i === 1 ? 'services' : undefined} data-chapter class="flex min-h-[78svh] flex-col pt-10 max-lg:scroll-mt-80 lg:min-h-[92dvh] lg:justify-center lg:pt-0">
+            <div>
+              <h2 class={title}>{ch.name}</h2>
+              <p class="mt-5 max-w-[46ch] text-lg text-pretty">{ch.text}</p>
+              {'builds' in ch && <p class="mt-5 max-w-[46ch] text-base text-muted text-pretty">{t.story.builds}: {ch.builds}.</p>}
+              {i === t.story.chapters.length - 1 && <a href="#contact" class="btn mt-8 inline-block text-base">{t.home.cta}</a>}
+            </div>
           </li>
         ))
       }
-    </ul>
-  </section>
+    </ol>
+  </div>
 
   <section id="projects" class="fade-rule py-20 sm:py-24">
     <div class="flex flex-wrap items-baseline justify-between gap-4">
@@ -132,31 +104,11 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
   </section>
 
   <section id="about" class="fade-rule grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1.6fr]">
-    <h2 class={title}>{a.title}</h2>
-    <div>
-      <div class="on-scroll max-w-[62ch] space-y-4 text-lg text-pretty">
-        <p>{a.bio[0]}</p>
-        <p class="text-base text-muted">{a.bio[1]}</p>
-      </div>
-      <dl class="mt-10 divide-y divide-line border-y border-line text-base">
-        <div class={row}>
-          <dt class="text-muted">{a.education}</dt>
-          <dd>
-            <p>{a.degree}</p>
-            <p class="mt-1 text-muted">{a.courses}</p>
-          </dd>
-        </div>
-        <div class={row}>
-          <dt class="text-muted">{a.built}</dt>
-          <dd><ul class="flex flex-wrap gap-x-5 gap-y-1">{skills.built.map((s) => <li>{s}</li>)}</ul></dd>
-        </div>
-        <div class={row}>
-          <dt class="text-muted">{a.also}</dt>
-          <dd><ul class="flex flex-wrap gap-x-5 gap-y-1 text-muted">{skills.also.map((s) => <li>{s}</li>)}</ul></dd>
-        </div>
-      </dl>
-      <a href={links.cv} download class="btn-quiet group mt-8 inline-block text-base">
-        {t.ui.downloadCv} <span class="inline-block transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
+    <h2 class={title}>{t.home.who}</h2>
+    <div class="on-scroll">
+      <p class="max-w-[46ch] text-xl text-pretty sm:text-2xl">{t.home.whoLine}</p>
+      <a href={href(lang, '/about')} class="btn-quiet group mt-8 inline-block text-base">
+        {t.home.whoMore} <span class="inline-block transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true">→</span>
       </a>
     </div>
   </section>
@@ -202,28 +154,17 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
 </Base>
 
 <style>
-  /*
-    Hero: loose parts drift together into a working system, then the wires run down from request to result.
-    Plays once in under 5 seconds. Without motion it is simply the finished diagram.
-  */
-  .system { container-type: inline-size; position: relative; height: 400px; width: 100%; max-width: 34rem; margin-inline: auto; font-size: clamp(.8125rem, 3.4vw, .9rem); }
-  .system svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .system path { stroke: #ffffff73; stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .system li { position: absolute; width: max-content; max-width: 31cqi; transform: translate(-50%, -50%); }
-  .system li:is(:nth-child(-n + 2), :last-child) { max-width: 90cqi; }
-  .system span {
-    display: block;
-    padding: .65rem clamp(.5rem, 2vw, .75rem);
-    border: 1px solid #ffffff2b;
-    border-radius: 10px;
-    background: linear-gradient(180deg, #1b1b1b, #0c0c0c);
-    box-shadow: 0 10px 30px #000, inset 0 1px 0 #ffffff14;
-    text-align: center;
-    line-height: 1.35;
-    text-wrap: balance;
+  /* The example stays on screen while the chapters scroll: beside them on wide screens, above them on phones. */
+  .pin { max-width: 34rem; margin-inline: auto; }
+  @media (min-height: 38rem) {
+    .pin { position: sticky; top: 0; z-index: 5; }
+    @media (max-width: 63.99rem) {
+      .pin { max-width: none; margin-inline: -1.25rem; padding: .75rem 1.25rem 1.5rem; background: linear-gradient(#000 calc(100% - 1.5rem), transparent); }
+    }
   }
-  .system .agent span { background: linear-gradient(#fff, #c9c9c9); color: var(--color-bg); font-weight: 500; box-shadow: 0 0 70px #ffffff38; }
-  .system .person span { border-color: color-mix(in srgb, var(--color-flag) 55%, transparent); color: var(--color-flag); }
+  @media (min-width: 64rem) {
+    .pin { grid-area: 1 / 2 / span 2; align-self: start; width: 100%; top: max(5.5rem, calc(50dvh - 12.5rem)); }
+  }
 
   /* Process: one line that lights up step by step as the section scrolls in. */
   .steps { view-timeline-name: --steps; }
@@ -233,11 +174,6 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
   .track::after { content: ''; position: absolute; inset-inline-start: 0; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-fg); }
 
   @media (prefers-reduced-motion: no-preference) {
-    .system span {
-      animation: show .6s ease-out both, settle 1s cubic-bezier(.6, 0, .15, 1) both;
-      animation-delay: calc(var(--i) * 80ms + 200ms), calc(var(--i) * 90ms + 1300ms);
-    }
-    .system svg { animation: flow 1.6s ease-in-out 2.6s both; }
     details::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.2, .7, .2, 1), content-visibility .35s allow-discrete; }
     details[open]::details-content { height: auto; }
     details { interpolate-size: allow-keywords; }
@@ -251,9 +187,6 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
       }
     }
   }
-  @keyframes show { from { opacity: 0; } }
-  @keyframes settle { from { transform: translate(calc(var(--x) * 1cqi), var(--y)) rotate(var(--r)); } }
-  @keyframes flow { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
 
   /* Panel: a faint vertical wash, and a lit top edge that fades out toward both corners. */
   .panel { background: linear-gradient(180deg, #ffffff0a, #ffffff03 60%); }

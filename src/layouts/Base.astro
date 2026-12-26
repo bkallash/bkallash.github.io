@@ -16,7 +16,7 @@ const path = Astro.url.pathname.replace(/^\/ar(?=\/|$)/, '') || '/';
 const nav = [
   { label: t.nav.services, href: href(lang, '/#services') },
   { label: t.work.title, href: href(lang, '/work'), current: path.startsWith('/work') },
-  { label: t.about.title, href: href(lang, '/#about') },
+  { label: t.about.title, href: href(lang, '/about'), current: path.startsWith('/about') },
 ];
 ---
 
@@ -75,10 +75,10 @@ const nav = [
       <main id="main">
         <slot />
         {
-          path.startsWith('/work') && (
+          path !== '/' && (
             <section class="fade-rule flex flex-wrap items-center justify-between gap-6 py-14">
               <div>
-                <h2 class="heading">{t.caseStudy.ask}</h2>
+                <h2 class="heading">{path.startsWith('/work') ? t.caseStudy.ask : t.contact.title}</h2>
                 <p class="mt-1 max-w-[50ch] text-muted">{t.contact.line}</p>
               </div>
               <a href={href(lang, '/#contact')} class="btn text-base">{t.home.cta}</a>
