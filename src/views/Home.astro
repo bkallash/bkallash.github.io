@@ -13,9 +13,18 @@ const t = copy[lang];
 const a = t.about;
 const c = t.contact;
 const selected: Slug[] = ['cv-tailor', 'invoice-ocr', 'zakat-chat'];
-const services = ['documents', 'answers', 'workflows', 'products'] as const;
-// Where each hero chip starts before it settles: x (% of the list width), y (px), tilt (deg).
-const scatter = [[30, 110, -9], [4, 165, 8], [52, -85, 12], [10, -175, -11], [56, -30, 6]];
+const services = ['agents', 'rag', 'features', 'systems'] as const;
+// Hero diagram nodes, in the order of t.home.system. x is % of the width, y is px; from = where it drifts in: x (%), y (px), tilt (deg).
+const nodes = [
+  { x: 50, y: 28, from: [-28, 62, -10] },
+  { x: 50, y: 132, from: [22, -72, 9], kind: 'agent' },
+  { x: 17, y: 252, from: [11, -46, 12] },
+  { x: 50, y: 252, from: [16, -82, -8] },
+  { x: 83, y: 252, from: [-5, 48, -12], kind: 'person' },
+  { x: 50, y: 372, from: [-14, -27, 8] },
+];
+// Wires between them, on a 100 x 400 grid.
+const wires = 'M50 50V350M50 194H24Q17 194 17 208V298Q17 312 24 312H50M50 194H76Q83 194 83 208V298Q83 312 76 312H50';
 const mail = `mailto:${links.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(c.message)}`;
 const primary = [
   { label: c.whatsapp, value: c.whatsappValue, href: `${links.whatsapp}?text=${encodeURIComponent(c.message)}` },
@@ -43,17 +52,23 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
       </p>
     </div>
 
-    <ul class="pile">
-      {
-        t.home.pile.map((p, i) => (
-          <li class:list={[{ person: 'person' in p }]} style={`--i:${i};--x:${scatter[i][0]};--y:${scatter[i][1]}px;--r:${scatter[i][2]}deg`}>
-            <span class="chip">{p.from}</span>
-            <span class="wire" aria-hidden="true" />
-            <span class="done">{p.to}</span>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="system">
+      <svg viewBox="0 0 100 400" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d={wires} />
+      </svg>
+      <ol>
+        {
+          t.home.system.map((label, i) => {
+            const { x, y, from, kind } = nodes[i];
+            return (
+              <li class={kind} style={`--i:${i};left:${lang === 'ar' ? 100 - x : x}%;top:${y}px;--x:${from[0]};--y:${from[1]}px;--r:${from[2]}deg`}>
+                <span>{label}</span>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
   </section>
 
   <section id="services" class="fade-rule py-20 sm:py-24">
@@ -188,28 +203,27 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
 
 <style>
   /*
-    Hero: scattered pieces of work settle into a tidy list, then each one gets its result.
-    Plays once in about 4 seconds. Without motion it is simply the finished list.
+    Hero: loose parts drift together into a working system, then the wires run down from request to result.
+    Plays once in under 5 seconds. Without motion it is simply the finished diagram.
   */
-  .pile { --dir: 1; container-type: inline-size; display: grid; gap: 1.1rem; font-size: clamp(.8125rem, 3.7vw, 1rem); }
-  :global([dir='rtl']) .pile { --dir: -1; }
-  .pile li { display: flex; align-items: center; gap: clamp(.4rem, 2vw, .75rem); }
-  .chip {
-    position: relative;
-    flex: none;
-    padding: .6rem clamp(.7rem, 3vw, .95rem);
+  .system { container-type: inline-size; position: relative; height: 400px; width: 100%; max-width: 34rem; margin-inline: auto; font-size: clamp(.8125rem, 3.4vw, .9rem); }
+  .system svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .system path { stroke: #ffffff73; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .system li { position: absolute; width: max-content; max-width: 31cqi; transform: translate(-50%, -50%); }
+  .system li:is(:nth-child(-n + 2), :last-child) { max-width: 90cqi; }
+  .system span {
+    display: block;
+    padding: .65rem clamp(.5rem, 2vw, .75rem);
     border: 1px solid #ffffff2b;
     border-radius: 10px;
     background: linear-gradient(180deg, #1b1b1b, #0c0c0c);
     box-shadow: 0 10px 30px #000, inset 0 1px 0 #ffffff14;
-    white-space: nowrap;
+    text-align: center;
+    line-height: 1.35;
+    text-wrap: balance;
   }
-  .wire { position: relative; flex: 1; min-width: .75rem; height: 1px; background: linear-gradient(90deg, #ffffff14, #ffffff59); transform-origin: left; }
-  :global([dir='rtl']) .wire { background: linear-gradient(270deg, #ffffff14, #ffffff59); transform-origin: right; }
-  .done { color: var(--color-muted); }
-  .done::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-end: .55rem; border-radius: 50%; background: var(--color-fg); vertical-align: .1em; }
-  .person .done { color: var(--color-flag); }
-  .person .done::before { background: none; box-shadow: inset 0 0 0 1.5px var(--color-flag); }
+  .system .agent span { background: linear-gradient(#fff, #c9c9c9); color: var(--color-bg); font-weight: 500; box-shadow: 0 0 70px #ffffff38; }
+  .system .person span { border-color: color-mix(in srgb, var(--color-flag) 55%, transparent); color: var(--color-flag); }
 
   /* Process: one line that lights up step by step as the section scrolls in. */
   .steps { view-timeline-name: --steps; }
@@ -219,12 +233,11 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
   .track::after { content: ''; position: absolute; inset-inline-start: 0; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-fg); }
 
   @media (prefers-reduced-motion: no-preference) {
-    .chip {
+    .system span {
       animation: show .6s ease-out both, settle 1s cubic-bezier(.6, 0, .15, 1) both;
-      animation-delay: calc(var(--i) * 90ms + 200ms), calc(var(--i) * 110ms + 1500ms);
+      animation-delay: calc(var(--i) * 80ms + 200ms), calc(var(--i) * 90ms + 1300ms);
     }
-    .wire { animation: draw .5s ease-out both; animation-delay: calc(var(--i) * 140ms + 2500ms); }
-    .done { animation: result .5s ease-out both; animation-delay: calc(var(--i) * 140ms + 2850ms); }
+    .system svg { animation: flow 1.6s ease-in-out 2.6s both; }
     details::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.2, .7, .2, 1), content-visibility .35s allow-discrete; }
     details[open]::details-content { height: auto; }
     details { interpolate-size: allow-keywords; }
@@ -239,8 +252,8 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
     }
   }
   @keyframes show { from { opacity: 0; } }
-  @keyframes settle { from { transform: translate(calc(var(--x) * 1cqi * var(--dir)), var(--y)) rotate(var(--r)); } }
-  @keyframes result { from { opacity: 0; transform: translateX(calc(-8px * var(--dir))); } }
+  @keyframes settle { from { transform: translate(calc(var(--x) * 1cqi), var(--y)) rotate(var(--r)); } }
+  @keyframes flow { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
 
   /* Panel: a faint vertical wash, and a lit top edge that fades out toward both corners. */
   .panel { background: linear-gradient(180deg, #ffffff0a, #ffffff03 60%); }

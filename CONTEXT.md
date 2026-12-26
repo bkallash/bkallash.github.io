@@ -1,6 +1,6 @@
 # Portfolio
 
-A bilingual (English/Arabic) personal site for Bayan Kallash, a freelance AI engineer. It exists to win freelance clients: a business owner should know what Bayan does and how it helps them within seconds, in plain language. Recruiters are served too, through About, the CV and the Case Studies.
+A bilingual (English/Arabic) personal site for Bayan Kallash, a freelance AI engineer. It exists to win freelance clients: a business owner should know what Bayan does and how it helps them within seconds, in plain language. Bayan is presented as an AI engineer who designs and builds agentic systems, RAG systems and AI features. Automating office work is one use of that, not the headline. Recruiters are served too, through About, the CV and the Case Studies.
 
 ## Language
 
@@ -25,11 +25,11 @@ A recent, substantial Project with its own **Case Study** page. Currently the In
 The system Bayan built for Itqan Consulting. It is not a Project itself. It contains two Projects, the Invoice extractor and the Regulation chat, and each of their Case Studies says it is part of Folio.
 
 **Service**:
-Something a Client can hire Bayan for, named by the problem it solves ("Stop typing documents by hand"), never by the technology. There are four, shown with equal weight on the home page.
+Something a Client can hire Bayan for. There are four, shown with equal weight on the home page: agents, RAG, AI features and complete AI products. The proper term is used, and always explained in plain words right where it appears.
 _Avoid_: capability, feature
 
 **Home page**:
-Sells Bayan's Services as a whole. It is never built around one Project or one metric: Projects appear as equal cards with a one-line summary, and their numbers and details live on their Case Study pages. Technical terms appear only in About.
+Sells Bayan's Services as a whole. It is never built around one Project or one metric: Projects appear as equal cards with a one-line summary, and their numbers and details live on their Case Study pages. Terms beyond agents and RAG appear only in About.
 
 **Case Study**:
 A short page for one Featured Project covering the problem, the approach, the stack, screenshots and results. It never includes code or a demo when the Client hasn't allowed one.

@@ -1,32 +1,14 @@
 ---
 // Small line drawings, one per service. Parts appear in order (--s) as the drawing scrolls into view.
 interface Props {
-  name: 'documents' | 'answers' | 'workflows' | 'products';
+  name: 'agents' | 'rag' | 'features' | 'systems';
 }
 const { name } = Astro.props;
 ---
 
 <div class="art" aria-hidden="true">
   <svg viewBox="0 0 320 150" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-full max-w-sm rtl:-scale-x-100">
-    {name === 'documents' && (
-      <>
-        <g opacity=".45" transform="rotate(-5 70 75)">
-          <path d="M28 14h66l18 18v104H28z" />
-          <path d="M94 14v18h18" />
-          <path d="M42 48h40M42 64h54M42 80h34M42 96h50M42 112h28" />
-        </g>
-        <path class="draw" style="--s:1" pathLength="1" d="M14 78h116" stroke-width="2" />
-        <path class="draw" style="--s:2" pathLength="1" d="M142 78h24m-7-6 7 6-7 6" opacity=".6" />
-        {[30, 54, 78, 102].map((y, i) => (
-          <g class="pop" style={`--s:${i + 3}`}>
-            <rect x="184" y={y} width="122" height="18" rx="4" opacity=".35" />
-            <path d={`M194 ${y + 9}h${[34, 26, 40, 30][i]}M${[258, 266, 254, 262][i]} ${y + 9}h20`} opacity=".85" />
-            <path class="upright" d={`m291 ${y + 9} 3 3 5-6`} />
-          </g>
-        ))}
-      </>
-    )}
-    {name === 'answers' && (
+    {name === 'rag' && (
       <>
         <g class="pop" style="--s:0">
           <path d="M44 16h112a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H58l-14 10V50a10 10 0 0 1-10-10V26a10 10 0 0 1 10-10z" opacity=".45" />
@@ -45,25 +27,33 @@ const { name } = Astro.props;
         <path class="pop" style="--s:6" d="M238 65h38M238 73h26" />
       </>
     )}
-    {name === 'workflows' && (
+    {name === 'agents' && (
       <>
-        <path d="M34 75h252" opacity=".25" />
-        <path class="draw" style="--s:1;--len:5" pathLength="1" d="M34 75h200" />
-        {[34, 101, 168].map((x, i) => (
-          <g class="pop" style={`--s:${i * 1.6 + 0.5}`}>
-            <circle cx={x} cy="75" r="17" fill="#0a0a0a" />
-            <path class="upright" d={`m${x - 6} 75 4 5 8-10`} />
-          </g>
+        {[
+          { y: 30, split: 'M52 75h12q14 0 14-14v-17q0-14 14-14h25', join: 'M149 30h25q14 0 14 14v17q0 14 14 14h12' },
+          { y: 75, split: 'M52 75h65', join: 'M149 75h65' },
+          { y: 120, split: 'M52 75h12q14 0 14 14v17q0 14 14 14h25', join: 'M149 120h25q14 0 14-14v-17q0-14 14-14h12' },
+        ].map(({ y, split, join }, i) => (
+          <>
+            <path class="draw" style="--s:1" pathLength="1" d={split} opacity=".6" />
+            <g class="pop" style={`--s:${2 + i * 0.5}`}>
+              <circle cx="133" cy={y} r="16" />
+              <path class="upright" d={`m127 ${y} 4 5 8-10`} />
+            </g>
+            <path class="draw" style="--s:3.5" pathLength="1" d={join} opacity=".6" />
+          </>
         ))}
-        <g class="pop flag" style="--s:5.5">
-          <circle cx="235" cy="75" r="17" fill="#0a0a0a" />
-          <circle cx="235" cy="70" r="4" />
-          <path d="M227 84q1-7 8-7t8 7" />
+        <circle class="pop" style="--s:0" cx="35" cy="75" r="17" fill="currentColor" />
+        <g class="pop flag" style="--s:5">
+          <circle cx="231" cy="75" r="17" />
+          <circle cx="231" cy="70" r="4" />
+          <path d="M223 84q1-7 8-7t8 7" />
         </g>
-        <circle class="pop" style="--s:7" cx="289" cy="75" r="7" fill="currentColor" />
+        <path class="draw" style="--s:6" pathLength="1" d="M248 75h32" opacity=".6" />
+        <circle class="pop" style="--s:7" cx="288" cy="75" r="7" fill="currentColor" />
       </>
     )}
-    {name === 'products' && (
+    {name === 'features' && (
       <>
         <rect x="50" y="12" width="220" height="126" rx="9" opacity=".45" />
         <path d="M50 34h220" opacity=".45" />
@@ -74,6 +64,19 @@ const { name } = Astro.props;
         <path class="draw upright" style="--s:4" pathLength="1" d="m138 74 22-10 20 5 24-13 22 6 18-9" />
         <rect class="pop" style="--s:5" x="128" y="92" width="58" height="32" rx="5" opacity=".6" />
         <rect class="pop" style="--s:6" x="196" y="92" width="58" height="32" rx="5" fill="currentColor" stroke="none" />
+      </>
+    )}
+    {name === 'systems' && (
+      <>
+        {[110, 76, 42].map((y, i) => (
+          <g class="pop" style={`--s:${i * 1.5}`}>
+            <path d={`M160 ${y - 28}l96 28-96 28-96-28z`} fill="#0a0a0a" opacity={[0.45, 0.65, 1][i]} />
+            {i === 0 && <path d={`M112 ${y}l48-14m-24 21 48-14m-24 21 48-14`} opacity=".45" />}
+            {i === 1 && <path d={`M118 ${y}l42 12 42-12`} opacity=".35" />}
+            {i === 2 && <path d={`M160 ${y - 14}l48 14-48 14-48-14z`} fill="currentColor" stroke="none" />}
+          </g>
+        ))}
+        <path class="pop" style="--s:5" d="M64 42v68M256 42v68" stroke-dasharray="3 4" opacity=".5" />
       </>
     )}
   </svg>
@@ -90,7 +93,7 @@ const { name } = Astro.props;
         animation-timing-function: ease-out;
         animation-fill-mode: both;
         animation-timeline: --art;
-        animation-range: cover calc(12% + var(--s) * 3.5%) cover calc(24% + (var(--s) + var(--len, 0)) * 3.5%);
+        animation-range: cover calc(12% + var(--s) * 3.5%) cover calc(24% + var(--s) * 3.5%);
       }
       .draw { stroke-dasharray: 1; animation-name: trace; }
       .pop { animation-name: pop; }

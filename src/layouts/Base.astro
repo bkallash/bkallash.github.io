@@ -48,7 +48,7 @@ const nav = [
     <div class="backdrop" aria-hidden="true" transition:persist></div>
     <header class="bar z-10 text-[0.9375rem] sm:sticky sm:top-0">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:gap-x-8 sm:px-8">
-        <a href={href(lang, '/')} class="me-auto font-medium">{t.name}</a>
+        <a href={href(lang, '/')} class="me-auto leading-snug font-medium">{t.name} <span class="block text-sm font-normal text-muted sm:ms-2 sm:inline sm:text-[0.9375rem]">{t.role}</span></a>
         <nav aria-label={t.ui.nav} class="order-last w-full sm:order-none sm:w-auto">
           <ul class="flex gap-6">
             {
