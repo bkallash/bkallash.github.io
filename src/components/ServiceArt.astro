@@ -1,0 +1,91 @@
+---
+// Line drawings, one per service. Parts appear in order (--s) as the drawing scrolls into view.
+interface Props {
+  name: 'answers' | 'agents' | 'product';
+}
+const { name } = Astro.props;
+---
+
+<div class="art" aria-hidden="true">
+  <svg viewBox="0 0 320 170" class="block w-full rtl:-scale-x-100">
+    {name === 'answers' && (
+      <>
+        <path class="pop paper" style="--s:1" d="M212 24h76v128h-76z" />
+        <path class="pop" style="--s:1" d="M206 18h76v128h-76z" />
+        <path class="pop soft" style="--s:2" d="M219 36h50M219 50h40M219 102h50M219 116h34M219 130h44" />
+        <path class="pop accent" style="--s:4" d="M214 63h60v24h-60z" />
+        <path class="pop" style="--s:4" d="M222 71h44M222 79h28" />
+        <path class="draw accent-line" style="--s:5" pathLength="1" d="M214 75h-20q-12 0-12 12v15q0 12-12 12h-8" />
+        <path class="pop" style="--s:0" d="M42 24h104a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9H56l-14 10V60a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9z" />
+        <path class="pop soft" style="--s:0" d="M50 42h70" />
+        <path class="pop" style="--s:6" d="M34 96h112M34 114h84" />
+        <path class="pop accent" style="--s:6" d="M130 106h32v16h-32z" />
+      </>
+    )}
+    {name === 'agents' && (
+      <>
+        {[
+          { y: 32, split: 'M54 85h14q14 0 14-14v-25q0-14 14-14h23', join: 'M151 32h23q14 0 14 14v25q0 14 14 14h14' },
+          { y: 85, split: 'M54 85h65', join: 'M151 85h65' },
+          { y: 138, split: 'M54 85h14q14 0 14 14v25q0 14 14 14h23', join: 'M151 138h23q14 0 14-14v-25q0-14 14-14h14' },
+        ].map(({ y, split, join }, i) => (
+          <>
+            <path class="draw soft" style="--s:1" pathLength="1" d={split} />
+            <circle class="pop paper" style={`--s:${2 + i * 0.5}`} cx="138" cy={y + 3} r="16" />
+            <g class="pop" style={`--s:${2 + i * 0.5}`}>
+              <circle cx="135" cy={y} r="16" />
+              <path class="upright" d={`m129 ${y} 4 5 8-10`} />
+            </g>
+            <path class="draw soft" style="--s:3.5" pathLength="1" d={join} />
+          </>
+        ))}
+        <circle class="pop accent" style="--s:0" cx="36" cy="85" r="18" />
+        <g class="pop" style="--s:5">
+          <circle cx="234" cy="85" r="18" />
+          <circle cx="234" cy="80" r="4.5" />
+          <path d="M225 95q1-8 9-8t9 8" />
+        </g>
+        <path class="draw soft" style="--s:6" pathLength="1" d="M252 85h28" />
+        <circle class="pop accent" style="--s:7" cx="289" cy="85" r="8" />
+      </>
+    )}
+    {name === 'product' && (
+      <>
+        <path class="pop paper" style="--s:0" d="M52 22h228v136h-228z" />
+        <rect class="pop" style="--s:0" x="46" y="16" width="228" height="136" rx="7" />
+        <path class="pop" style="--s:0" d="M46 38h228M60 27h.01M71 27h.01M82 27h.01" />
+        <path class="pop soft" style="--s:1" d="M62 58h34M62 74h26M62 90h30M62 106h22M112 38v114" />
+        <path class="pop soft" style="--s:2" d="M128 56h72M128 70h52" />
+        <path class="pop accent" style="--s:4" d="M178 84h82v54h-82z" />
+        <path class="pop" style="--s:4" d="M178 84h82v54h-82z" />
+        <path class="pop" style="--s:5" d="M190 100h44M190 112h30" />
+        <path class="pop" style="--s:6" d="M246 119v12M240 125h12" />
+      </>
+    )}
+  </svg>
+</div>
+
+<style>
+  .art { view-timeline-name: --art; }
+  svg { fill: none; stroke: var(--color-cream); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .soft { opacity: .5; }
+  .paper { fill: #fff3df14; stroke: none; }
+  .accent { fill: var(--c); stroke: none; }
+  .accent-line { stroke: var(--c); }
+  /* The drawing mirrors in Arabic; ticks must not. */
+  :global([dir='rtl']) .upright { transform-box: fill-box; transform-origin: center; scale: -1 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .draw, .pop {
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --art;
+        animation-range: cover calc(12% + var(--s) * 3.2%) cover calc(24% + var(--s) * 3.2%);
+      }
+      .draw { stroke-dasharray: 1; animation-name: trace; }
+      .pop { animation-name: pop; }
+    }
+  }
+  @keyframes trace { from { stroke-dashoffset: 1; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+</style>

@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Art from '../components/Art.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ServiceArt from '../components/ServiceArt.astro';
+import Threads from '../components/Threads.astro';
 import { copy, href, type Lang } from '../data/i18n';
-import { links, type Slug } from '../data/shared';
+import { links, skills, type Slug } from '../data/shared';
 
 interface Props {
   lang: Lang;
@@ -12,79 +14,124 @@ const { lang } = Astro.props;
 const t = copy[lang];
 const h = t.home;
 const c = t.contact;
-// One animal per service, and one project that shows it, in the same order and colour.
-const animals = [
-  { art: 'owl', color: 'text-marigold' },
-  { art: 'octopus', color: 'text-tomato' },
-  { art: 'chameleon', color: 'text-leaf' },
-] as const;
-const selected: Slug[] = ['zakat-chat', 'invoice-ocr', 'cv-tailor'];
+// Problem, thread, service and the project that proves it share one order and one colour.
+const threads = [
+  { art: 'answers', color: 'marigold', project: 'zakat-chat' },
+  { art: 'agents', color: 'tomato', project: 'invoice-ocr' },
+  { art: 'product', color: 'leaf', project: 'cv-tailor' },
+] as const satisfies { art: string; color: string; project: Slug }[];
 const mail = `mailto:${links.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(c.message)}`;
 const more = [
   { label: c.upwork, href: links.upwork },
   { label: c.linkedin, href: links.linkedin },
   { label: c.github, href: links.github },
 ];
-const title = 'display text-4xl text-balance sm:text-5xl';
+const title = 'display on-scroll text-4xl text-balance sm:text-5xl';
+const split = 'fade-rule grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1.9fr]';
+const words = h.headline.split(' ');
 ---
 
 <Base lang={lang} title={h.title} description={h.description}>
-  <section class="grid items-center gap-y-10 pt-10 pb-16 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1fr_1.15fr] lg:pt-0 lg:pb-10">
-    <div class="relative z-1">
-      <h1 class="display text-[clamp(2.9rem,12.5vw,5.25rem)] lg:text-[clamp(4rem,6.4vw,5.75rem)]">
-        <span data-reveal class="block text-balance">{h.headline[0]}</span>
-        <span data-reveal style="--i:12" class="block text-balance text-marigold">{h.headline[1]}</span>
-      </h1>
-      <p data-reveal style="--i:4" class="mt-6 max-w-[34ch] text-lg text-pretty sm:text-xl">{h.line}</p>
-      <p data-reveal style="--i:6" class="mt-8"><a href="#contact" class="btn inline-block">{h.cta}</a></p>
-    </div>
-    <Art name="parrot" now />
-  </section>
+  <div class="relative isolate">
+    <Threads />
+    <section class="grid items-center gap-y-12 pt-10 pb-4 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1.08fr_1fr] lg:gap-x-10 lg:pt-0 lg:pb-14">
+      <div>
+        <h1 class="display text-[clamp(2.7rem,11.5vw,4.5rem)] text-balance lg:text-[clamp(3.4rem,5.3vw,4.75rem)]">
+          {words.map((w, i) => <><span class="word" style={`--i:${i}`}>{w}</span>{' '}</>)}<span class="word solved" style={`--i:${words.length}`}>{h.solved}</span>
+        </h1>
+        <p data-reveal style="--i:9" class="mt-7 max-w-[46ch] text-lg text-pretty sm:text-xl">{h.line}</p>
+        <p data-reveal style="--i:11" class="mt-9 flex flex-wrap gap-3">
+          <a href="#contact" class="btn">{h.cta}</a>
+          <a href="#projects" class="btn-quiet">{h.see}</a>
+        </p>
+        <p data-reveal style="--i:13" class="mt-7 flex items-center gap-2.5 text-base text-muted"><span class="size-2 shrink-0 rounded-full bg-leaf" aria-hidden="true"></span>{h.open}</p>
+      </div>
 
-  <section id="services" class="pt-16 pb-20 sm:pt-20">
-    <h2 class={title}>{t.services.title}</h2>
-    <ul class="mt-8 grid gap-y-16 lg:grid-cols-3">
-      {
-        t.services.items.map((s, i) => (
-          <li class="service">
-            <Art name={animals[i].art} at={i * 0.7} class="mx-auto max-w-[26rem] lg:max-w-none" />
-            <div class="mt-2">
-              <h3 class:list={['display text-4xl', animals[i].color]}>{s.name}</h3>
-              <p class="mt-2 max-w-[34ch] text-pretty lg:pe-10">{s.text}</p>
-              <p class="mt-2 text-base text-muted">{s.tag}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+      <div class="problems">
+        <div data-tangle></div>
+        <ul aria-label={h.problems}>
+          {
+            t.services.items.map((s, i) => (
+              <li data-thread={i} style={`--i:${i};--c:var(--color-${threads[i].color})`}>
+                <span data-pin aria-hidden="true" />
+                {s.problem}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
 
-  <section id="projects" class="py-20">
+    <section id="services" class="pt-28 pb-20 max-lg:ps-9 sm:pb-24 lg:pt-16">
+      <h2 class={title}>{t.services.title}</h2>
+      <ul class="mt-10 grid gap-10 lg:mt-36 lg:grid-cols-3 lg:gap-6">
+        {
+          t.services.items.map((s, i) => (
+            <li data-thread={i} class="service on-scroll" style={`--c:var(--color-${threads[i].color});--n:${i}`}>
+              <span class="node" data-node aria-hidden="true" />
+              <ServiceArt name={threads[i].art} />
+              <h3 class="display mt-7 text-[1.75rem] text-balance">{s.name}</h3>
+              <p class="mt-3 text-base text-muted text-pretty">{s.text}</p>
+              <p class="mt-auto pt-6 text-base">{s.tag}</p>
+              <p class="text-base"><a href={href(lang, `/work/${threads[i].project}`)} class="link">{t.services.proof} {t.projects[threads[i].project].title}</a></p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section id="projects" class="fade-rule py-20 sm:py-24">
     <div class="flex flex-wrap items-baseline justify-between gap-4">
       <h2 class={title}>{h.selected}</h2>
       <a href={href(lang, '/work')} class="link">{h.allProjects}</a>
     </div>
     <div class="mt-10 grid gap-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
-      {selected.map((slug) => <ProjectCard lang={lang} slug={slug} />)}
+      {threads.map(({ project }) => <ProjectCard lang={lang} slug={project} />)}
     </div>
   </section>
 
-  <section id="process" class="py-20">
+  <section id="why" class={split}>
+    <div>
+      <h2 class={title}>{t.why.title}</h2>
+      <p class="on-scroll mt-6"><a href={href(lang, '/about')} class="link">{h.more}</a></p>
+    </div>
+    <ul class="divide-y divide-line border-y border-line">
+      {
+        t.why.items.map((w) => (
+          <li class="on-scroll grid gap-x-8 gap-y-2 py-7 sm:grid-cols-[1fr_1.5fr]">
+            <h3 class="display text-2xl text-balance">{w.name}</h3>
+            <p class="text-muted text-pretty">{w.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="min-w-0 lg:col-span-2">
+      <h3 class="text-base text-muted">{t.why.skills}</h3>
+      <div class="strip mt-4" dir="ltr">
+        <ul class="display flex flex-wrap gap-x-8 gap-y-2 text-2xl leading-tight! lg:gap-x-10 lg:text-3xl">
+          {skills.built.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="fade-rule py-20 sm:py-24">
     <h2 class={title}>{t.process.title}</h2>
-    <ol class="mt-10 grid gap-10 lg:grid-cols-3">
+    <ol class="steps mt-12 grid gap-10 lg:grid-cols-3 lg:gap-0">
       {
         t.process.steps.map((s, i) => (
-          <li class="on-scroll flex items-baseline gap-5">
-            <span class:list={['display text-6xl', animals[i].color]} aria-hidden="true">{i + 1}</span>
-            <p class="max-w-[28ch] text-lg text-pretty">{s}</p>
+          <li style={`--i:${i}`} class="relative pt-8 lg:pe-10">
+            <span class="track" aria-hidden="true" />
+            <h3 class="display text-2xl">{s.name}</h3>
+            <p class="mt-2 max-w-[36ch] text-muted text-pretty">{s.text}</p>
           </li>
         ))
       }
     </ol>
-    <p class="mt-12 text-lg">{h.one} <a href={href(lang, '/about')} class="link">{h.more}</a></p>
   </section>
 
-  <section id="faq" class="grid gap-8 py-20 lg:grid-cols-[1fr_1.6fr]">
+  <section id="faq" class={split}>
     <h2 class={title}>{t.faq.title}</h2>
     <div class="divide-y divide-line border-y border-line">
       {
@@ -101,47 +148,111 @@ const title = 'display text-4xl text-balance sm:text-5xl';
     </div>
   </section>
 
-  <section id="contact" class="paper relative isolate mt-10 grid items-center gap-x-10 gap-y-8 pt-24 pb-20 sm:pt-32 sm:pb-28 lg:grid-cols-[1fr_1.1fr]">
-    <Art name="plane" class="max-w-[30rem] lg:max-w-none" />
-    <div>
-      <h2 class="display text-5xl text-balance sm:text-7xl">{c.title}</h2>
-      <p class="mt-4 max-w-[36ch] text-lg text-pretty">{c.line}</p>
-      <p class="mt-8 flex flex-wrap gap-3">
-        <a href={`${links.whatsapp}?text=${encodeURIComponent(c.message)}`} target="_blank" rel="noopener" class="btn">{c.whatsapp}</a>
-        <a href={mail} class="btn-quiet" dir="ltr">{links.email}</a>
-      </p>
-      <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-base">
-        {more.map((l) => <li><a href={l.href} target="_blank" rel="noopener" class="link">{l.label}</a></li>)}
-      </ul>
+  <section id="contact" class="pt-4 pb-20 sm:pb-28">
+    <div class="paper overflow-hidden rounded-2xl px-6 pt-10 pb-12 sm:px-14 sm:pt-14 sm:pb-16">
+      <Art name="thread" class="-mx-6 w-[calc(100%+3rem)]! max-w-none sm:-mx-14 sm:w-[calc(100%+7rem)]!" />
+      <div class="mt-8 grid items-end gap-x-12 gap-y-8 lg:grid-cols-[1.35fr_1fr]">
+        <div>
+          <h2 class="display text-4xl text-balance sm:text-6xl">{c.title}</h2>
+          <p class="mt-5 max-w-[42ch] text-lg text-pretty">{c.line}</p>
+        </div>
+        <div>
+          <p class="flex flex-wrap gap-3">
+            <a href={`${links.whatsapp}?text=${encodeURIComponent(c.message)}`} target="_blank" rel="noopener" class="btn">{c.whatsapp}</a>
+            <a href={mail} class="btn-quiet" dir="ltr">{links.email}</a>
+          </p>
+          <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-base">
+            {more.map((l) => <li><a href={l.href} target="_blank" rel="noopener" class="link">{l.label}</a></li>)}
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  /* Side by side, the ground line runs through all three animals. Stacked, each one gets its own from edge to edge. */
+  /* "solves it" is underlined by the thread, now straight. */
+  .solved { position: relative; white-space: nowrap; }
+  .solved::after { content: ''; position: absolute; inset-inline: 0; bottom: -.06em; height: 3px; border-radius: 2px; background: var(--color-marigold); transform-origin: left; }
+  :global([dir='rtl']) .solved::after { transform-origin: right; }
+
+  /* The client's problems on slips of paper around the tangle. */
+  .problems { position: relative; }
+  .problems ul { display: grid; gap: .75rem; }
+  .problems li { position: relative; width: fit-content; max-width: 17rem; padding: .8rem 1.1rem; border-radius: 4px; background: var(--color-cream); color: var(--color-bg); font-size: 1rem; font-weight: 500; line-height: 1.4; box-shadow: 0 10px 24px -14px #050616; }
+  [data-pin] { position: absolute; inset-inline-end: 1.1rem; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--color-bg); }
+  .problems li:nth-child(2) { margin-inline-start: auto; }
+  [data-tangle] { height: 15rem; margin-inline: auto; width: min(19rem, 100%); }
+  @media (max-width: 63.99rem) {
+    .problems { display: flex; flex-direction: column; gap: 1.5rem; }
+    [data-tangle] { order: 1; }
+  }
   @media (min-width: 64rem) {
-    .service:not(:first-child) :global(.before), .service:not(:last-child) :global(.after) { display: none; }
+    .problems { height: min(35rem, 100dvh - 9rem); }
+    .problems ul { display: contents; }
+    .problems li { position: absolute; margin: 0; width: min(15.25rem, 48.5%); }
+    .problems li:nth-child(1) { inset-inline-start: 0; top: 0; }
+    .problems li:nth-child(2) { inset-inline-end: 0; top: 9%; }
+    .problems li:nth-child(3) { inset-inline-start: -1rem; top: 27%; }
+    [data-tangle] { position: absolute; inset-inline-end: 0; top: 34%; width: 25rem; height: 52%; }
   }
 
-  /* A sheet of coloured paper, cut by hand, from one edge of the window to the other. */
-  .paper { --ink: var(--color-bg); color: var(--color-bg); }
-  .paper::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    left: calc(50% - 50vw);
-    width: 100vw;
-    background: var(--color-marigold);
-    clip-path: polygon(0 4rem, 38% 2.2rem, 71% 3.1rem, 100% .4rem, 100% calc(100% - 1.4rem), 55% calc(100% - .2rem), 0 calc(100% - 1.8rem));
-  }
+  .service { position: relative; display: flex; flex-direction: column; padding: 1.5rem 1.5rem 1.75rem; border: 1px solid var(--color-line); border-radius: 14px; background: #181b38; transition: border-color .3s; }
+  .service:hover { border-color: var(--c); }
+  /* Where a thread arrives: it fills once the thread is there. */
+  .node { position: absolute; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid var(--c); background: var(--color-bg); transition: background-color .4s, box-shadow .6s; }
+  .node[data-lit] { background: var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent); }
+  @media (min-width: 64rem) { .node { top: -7px; inset-inline-start: calc(50% - 6.5px); } }
+  @media (max-width: 63.99rem) { .node { top: 2.5rem; inset-inline-start: calc(-2.5rem + var(--n) * .7rem); } }
+
+  /* Process: one line that lights up step by step as the section scrolls in. */
+  .steps { view-timeline-name: --steps; }
+  .track { position: absolute; inset-inline: 0; top: 0; height: 2px; background: var(--color-line); }
+  .track::before { content: ''; position: absolute; inset: 0; background: var(--color-marigold); transform-origin: left; }
+  :global([dir='rtl']) .track::before { transform-origin: right; }
+  .track::after { content: ''; position: absolute; inset-inline-start: 0; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-marigold); box-shadow: 0 0 0 5px var(--color-bg); }
+
+  .paper { --ink: var(--color-bg); background: var(--color-marigold); color: var(--color-bg); }
+  .paper :global(.ink) { stroke-width: 7; }
+  @media (min-width: 40rem) { .paper :global(.ink) { stroke-width: 3; } }
   .paper .btn { background: var(--color-bg); color: var(--color-cream); }
+  .paper .btn:hover { background: #262a52; }
   .paper .btn-quiet { border-color: var(--color-bg); }
   .paper :global(:focus-visible) { outline-color: var(--color-bg); }
 
   @media (prefers-reduced-motion: no-preference) {
+    .word { display: inline-block; animation: rise .8s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 65ms) both; }
+    .solved::after { animation: draw .7s cubic-bezier(.6, 0, .2, 1) 1.5s both; }
+    .problems li { animation: rise .7s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 160ms + 350ms) both; }
+
     details::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.2, .7, .2, 1), content-visibility .35s allow-discrete; }
     details[open]::details-content { height: auto; }
     details { interpolate-size: allow-keywords; }
+
+    @supports (animation-timeline: view()) {
+      .track::before {
+        animation-name: draw;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --steps;
+        animation-range: cover calc(18% + var(--i) * 8%) cover calc(26% + var(--i) * 8%);
+      }
+    }
   }
+  /* Skills pass by on one row as the page scrolls. On small screens, and without scroll timelines, they wrap instead. */
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .strip { container-type: inline-size; overflow: hidden; view-timeline-name: --strip; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+      .strip ul {
+        width: max-content;
+        flex-wrap: nowrap;
+        animation-name: pass;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --strip;
+        animation-range: cover 10% cover 90%;
+      }
+    }
+  }
+  @keyframes pass { from { transform: translateX(6cqw); } to { transform: translateX(calc(94cqw - 100%)); } }
 </style>

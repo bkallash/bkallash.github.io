@@ -24,14 +24,14 @@ A recent, substantial Project with its own **Case Study** page. Currently the In
 The system Bayan built for Itqan Consulting. It is not a Project itself. It contains two Projects, the Invoice extractor and the Regulation chat, and each of their Case Studies says it is part of Folio.
 
 **Service**:
-Something a Client can hire Bayan for. There are three, each with its own animal and paper colour: RAG systems (owl, knows your business), AI agents (octopus, gets things done) and AI features, including whole new apps (chameleon, fits your product). The plain promise comes first and the technical term sits under it.
+Something a Client can hire Bayan for. There are three, and each answers one problem in the Client's own words: RAG systems (AI that knows your business), agentic systems (AI that finishes the task) and AI features and apps (AI inside your product). The plain promise comes first and the technical term sits under it. Each Service links to one Project that proves it.
 _Avoid_: capability, feature
 
 **Home page**:
-Sells to a Client at a glance: few words, one picture per idea. It is one story told by one hand-drawn line that runs through the page. The line starts as a parrot's chatter (the Client's problem: most AI just talks), becomes the owl, octopus and chameleon, and ends as a paper plane at the contact section. Projects, three short steps and four questions sit in between. It is never built around one Project or one metric: Projects appear as equal cards, and their numbers and details live on their Case Study pages.
+Sells to a Client, in this order: their problem, what Bayan can fix, proof, why Bayan, how it goes, contact. It is never built around one Project or one metric: Projects appear as equal cards, and their numbers and details live on their Case Study pages.
 
-**Drawing**:
-One continuous line over cut-paper shapes, on dark navy. All of them live in `src/data/art.ts` as points, and `Art.astro` draws them. Each one has to explain its idea without its caption.
+**Threads**:
+The picture that carries the home page. Three client problems, each on a note, run into one tangle and come out as three straight threads, one per Service, each in its own colour. The contact section repeats it as a single line. The look is dark, calm and precise: no cartoon characters, no tilted or torn shapes. Motion is slow, tied to scrolling, and off for people who ask for less.
 
 **Case Study**:
 A short page for one Featured Project covering the problem, the approach, the stack, screenshots and results. It never includes code or a demo when the Client hasn't allowed one.

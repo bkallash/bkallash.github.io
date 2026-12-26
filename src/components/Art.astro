@@ -4,55 +4,39 @@ import { art, smooth, type ArtName } from '../data/art';
 
 interface Props {
   name: ArtName;
-  /** Seconds to wait, so neighbours draw one after another. */
-  at?: number;
   /** Above the fold: start on load. */
   now?: boolean;
   class?: string;
 }
-const { name, at = 0, now, class: cls } = Astro.props;
+const { name, now, class: cls } = Astro.props;
 const a = art[name];
 ---
 
-<svg class:list={['art', { run: now }, cls]} viewBox={`0 0 ${a.w} ${a.h}`} style={`--at:${at}s`} aria-hidden="true">
-  {a.cuts.map((c, i) => <path class:list={['cut', c.cls]} style={`--i:${i}`} fill={`var(--color-${c.fill})`} d={smooth(c.pts, true)} />)}
-  {a.marks && <path class="late marks" d={a.marks} />}
+<svg class:list={['art', { run: now }, cls]} viewBox={`0 0 ${a.w} ${a.h}`} aria-hidden="true">
+  {a.cuts.map((c, i) => <path class="cut" style={`--i:${i}`} fill={`var(--color-${c.fill})`} d={smooth(c.pts, true)} />)}
   <g class="ink">
-    {a.ground && a.line[0][1] === a.ground && <path class="before" d={`M-1600 ${a.ground}H0`} />}
     <path class="draw" pathLength="1" d={smooth(a.line)} />
-    {a.ground && a.line.at(-1)![1] === a.ground && <path class="after" d={`M${a.w} ${a.ground}H${a.w + 1600}`} />}
     {a.extra && <path class="late" d={a.extra} />}
-    {a.eyes?.map((e) => e.ring > 0 && <circle class="late" cx={e.x} cy={e.y} r={e.ring} />)}
   </g>
-  {a.eyes?.map((e) => <circle class="pupil" cx={e.x} cy={e.y} r={e.r} />)}
 </svg>
 
 <style>
   .art { display: block; width: 100%; height: auto; overflow: visible; }
   :global([dir='rtl']) .art { transform: scaleX(-1); }
   .ink { fill: none; stroke: var(--ink, var(--color-cream)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-  .marks { fill: none; stroke: var(--color-bg); stroke-width: 3.5; stroke-linecap: round; }
-  .pupil { fill: var(--color-cream); transform: translate(var(--px, 0), var(--py, 0)); transition: transform .15s ease-out; }
   .cut { transform-box: fill-box; transform-origin: center; }
 
   @media (prefers-reduced-motion: no-preference) {
     .draw { stroke-dasharray: 1; }
     .armed:not(.run) .draw { stroke-dashoffset: 1; }
-    .armed:not(.run) :is(.cut, .late, .pupil, .before, .after) { opacity: 0; }
-    .run .draw { animation: ink 1.7s cubic-bezier(.5, .1, .3, 1) var(--at) both; }
-    .run .cut { animation: pop .55s cubic-bezier(.2, 1.3, .4, 1) calc(var(--at) + var(--i) * 90ms) both; }
-    .run :is(.late, .pupil) { animation: show .4s calc(var(--at) + 1s) both; }
-    .run .before { animation: show .3s var(--at) both; }
-    .run .after { animation: show .4s calc(var(--at) + 1.5s) both; }
-    /* The chameleon tries on the other colours, once when drawn and again on hover. Hover adds to the list: dropping `pop` would replay it. */
-    .run .skin { --drawn: pop .55s cubic-bezier(.2, 1.3, .4, 1) calc(var(--at) + 90ms) both, skin 2.4s calc(var(--at) + 1s); animation: var(--drawn); }
-    .run:hover .skin { animation: var(--drawn), skin-again 2.4s; }
+    .armed:not(.run) :is(.cut, .late) { opacity: 0; }
+    .run .draw { animation: ink 1.7s cubic-bezier(.5, .1, .3, 1) both; }
+    .run .cut { animation: pop .55s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 90ms) both; }
+    .run .late { animation: show .4s 1s both; }
   }
   @keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes pop { from { opacity: 0; transform: scale(.8) rotate(-3deg); } }
   @keyframes show { from { opacity: 0; } }
-  @keyframes skin { 30% { fill: var(--color-sky); } 65% { fill: var(--color-marigold); } }
-  @keyframes skin-again { 30% { fill: var(--color-sky); } 65% { fill: var(--color-marigold); } }
 </style>
 
 <script>
@@ -69,19 +53,6 @@ const a = art[name];
     for (const svg of document.querySelectorAll('.art:not(.run)')) {
       svg.classList.add('armed');
       io.observe(svg);
-    }
-  });
-
-  // The animals watch the cursor.
-  document.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || still.matches) return;
-    for (const svg of document.querySelectorAll<SVGElement>('.art:has(.pupil)')) {
-      const r = svg.getBoundingClientRect();
-      const [dx, dy] = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height * 0.35];
-      const far = Math.max(Math.hypot(dx, dy), 160);
-      const flip = document.documentElement.dir === 'rtl' ? -1 : 1;
-      svg.style.setProperty('--px', `${(flip * 8 * dx) / far}px`);
-      svg.style.setProperty('--py', `${(8 * dy) / far}px`);
     }
   });
 </script>

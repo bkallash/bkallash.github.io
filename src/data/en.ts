@@ -14,31 +14,50 @@ const en = {
 
   nav: { services: 'Services', contact: 'Contact' },
 
+  // Hero: the headline ends in `solved`, which the hero underlines.
   home: {
     title: 'Bayan Kallash · AI engineer for agents, RAG and AI features',
-    description: 'AI engineer. I build AI that knows your data, uses your tools and works inside your product: agents, RAG systems and AI features.',
-    headline: ['Most AI just talks.', 'Mine gets to work.'],
-    line: 'I’m Bayan, an AI engineer. I build AI that knows your business, does real tasks and fits your product.',
-    cta: 'Tell me what you need',
-    selected: 'Real projects',
+    description: 'AI engineer for businesses with a problem to solve. I design and build agentic systems, RAG systems and AI features that fit the way you work.',
+    headline: 'You have a messy problem. I build the AI that',
+    solved: 'solves it.',
+    line: 'I’m Bayan, an AI engineer. I design and build agents, RAG systems and AI features that fit the way your business works.',
+    cta: 'Tell me your problem',
+    see: 'See my projects',
+    open: 'Taking on new projects',
+    problems: 'Common problems',
+    selected: 'Problems already solved',
     allProjects: 'See all projects',
-    one: 'You deal with one person the whole way: me.',
     more: 'More about me',
   },
 
-  // Shown under one animal each: owl, octopus, chameleon. The title and each name read as one sentence.
+  // `problem` is the Client speaking, in the hero. The rest answers it, in the section below.
   services: {
-    title: 'I build AI that…',
+    title: 'What I can fix for you',
+    proof: 'See it in',
     items: [
-      { name: 'knows your business.', text: 'It answers from your own documents and shows the source.', tag: 'RAG systems' },
-      { name: 'gets things done.', text: 'It plans the steps, uses your tools and asks you when it matters.', tag: 'AI agents' },
-      { name: 'fits your product.', text: 'Smart features inside your app or website, or a new app I build for you.', tag: 'AI features' },
+      { problem: 'The answer is somewhere in our files.', name: 'AI that knows your business', text: 'Ask in plain words and get the answer from your own documents, with the source next to it.', tag: 'RAG systems' },
+      { problem: 'Our chatbot talks, but it can’t do anything.', name: 'AI that finishes the task', text: 'It works through the steps, checks the result and asks a person when it isn’t sure.', tag: 'Agentic systems' },
+      { problem: 'We want AI in our product. Where do we start?', name: 'AI inside your product', text: 'I design the feature and build it into your app or website, or build you a new app around it.', tag: 'AI features and apps' },
     ],
   },
 
+  why: {
+    title: 'Why work with me',
+    items: [
+      { name: 'You can check the answers', text: 'My systems show where an answer came from, and leave a gap when they don’t know.' },
+      { name: 'One person builds all of it', text: 'I do the AI and everything around it: the backend, the database and the screens. You always talk to the person doing the work.' },
+      { name: 'Arabic and English', text: 'I work in both languages, and I’ve built AI that reads and answers in Arabic.' },
+    ],
+    skills: 'What I build with',
+  },
+
   process: {
-    title: 'How it goes',
-    steps: ['You tell me the problem.', 'I send a plan and a price. Nothing starts until you approve.', 'I build it, and we test it on your real cases before launch.'],
+    title: 'From problem to working AI',
+    steps: [
+      { name: 'Tell me the problem', text: 'A short message is enough. You don’t need the technical details.' },
+      { name: 'Get a plan and a price', text: 'You see what I’ll build and what it costs. Nothing starts until you approve.' },
+      { name: 'Test it, then launch', text: 'We try it on your real cases first. After launch I fix problems and adjust it as you need.' },
+    ],
   },
 
   faq: {
@@ -178,7 +197,7 @@ const en = {
   },
 
   contact: {
-    title: 'What should we build?',
+    title: 'What problem should we solve?',
     line: 'One or two sentences is enough. I’ll tell you plainly whether AI can help.',
     subject: 'An AI project',
     message: 'Hi Bayan, I have an AI project in mind: ',

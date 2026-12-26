@@ -1,0 +1,198 @@
+---
+// The hero picture: a thread leaves each client problem ([data-pin]), runs into one tangle ([data-tangle]),
+// comes out straight and ends at the service that solves it ([data-node]). It covers its parent and reads
+// their positions from the page, so it follows any layout and either reading direction. Decoration only.
+---
+
+<canvas class="threads" aria-hidden="true"></canvas>
+
+<style>
+  .threads { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+
+<script>
+  type V = [number, number];
+  /** x, y, and how far down the page the reader must be to see this point. */
+  type P = [number, number, number];
+  const ease = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
+  const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+  /** A smooth bend from p to q that leaves along `a` and arrives along `b` (both of any length). */
+  const bend = (p: V, a: V, q: V, b: V, k: number): V => {
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]) * 1.3;
+    const [la, lb] = [d / Math.hypot(...a), d / Math.hypot(...b)];
+    const [k2, k3] = [k * k, k * k * k];
+    const on = (n: 0 | 1) => (2 * k3 - 3 * k2 + 1) * p[n] + (k3 - 2 * k2 + k) * a[n] * la + (3 * k2 - 2 * k3) * q[n] + (k3 - k2) * b[n] * lb;
+    return [on(0), on(1)];
+  };
+  // Loops of each thread inside the tangle: start angle, turns, second frequency, its phase, the tilt of the whole loop,
+  // and where along it the thread joins and leaves. Those two are spots where the loop already heads down, so the bends stay soft.
+  const loops = [[2.7, 3.2, 2.62, 0.4, -0.5, 0.12, 0.93], [-0.7, -3.4, 2.38, 2.1, 0.55, 0.09, 0.81], [2.2, 2.9, 2.81, 4.2, 0.1, 0.04, 0.9]];
+  const TANGLE = 330;
+  const BEND = 40;
+
+  let stop: AbortController | undefined;
+  document.addEventListener('astro:page-load', () => {
+    stop?.abort();
+    const canvas = document.querySelector<HTMLCanvasElement>('.threads');
+    if (!canvas) return;
+    stop = new AbortController();
+    const { signal } = stop;
+    const root = canvas.parentElement!;
+    const ctx = canvas.getContext('2d')!;
+    const css = getComputedStyle(document.documentElement);
+    const [bg, cream, ...colors] = ['bg', 'cream', 'marigold', 'tomato', 'leaf'].map((c) => css.getPropertyValue(`--color-${c}`));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nodes = [...root.querySelectorAll<HTMLElement>('[data-node]')];
+
+    let w = 0, h = 0, fan: V = [0, 0], cx = 0, cy = 0, rx = 0, ry = 0, ey = 0, trunk = 0;
+    let pins: V[] = [], ends: V[] = [];
+    const measure = () => {
+      // Offsets, not getBoundingClientRect: these elements are moving in while the threads are measured.
+      const at = (el: HTMLElement): V => {
+        let [x, y] = [el.offsetWidth / 2, el.offsetHeight / 2];
+        for (let e: HTMLElement | null = el; e && e !== root; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+        return [x, y];
+      };
+      [w, h] = [root.offsetWidth, root.offsetHeight];
+      const box = root.querySelector<HTMLElement>('[data-tangle]')!;
+      [cx, cy] = at(box);
+      [rx, ry] = [box.offsetWidth / 2, box.offsetHeight / 2];
+      ey = cy + ry * 1.2;
+      pins = [...root.querySelectorAll<HTMLElement>('[data-pin]')].map(at);
+      ends = nodes.map(at);
+      // The last thread drops straight onto its dot when that is almost below the tangle, instead of a tiny jog.
+      const straight = ends[2][0] - 20 * Math.sign(ends[2][0] - ends[0][0]);
+      trunk = Math.abs(straight - cx) < 60 ? straight : cx;
+      // Side by side, the threads part under the section title. Stacked, they move to the margin above it.
+      const title = root.querySelector<HTMLElement>('#services h2')!;
+      const [mid, half] = [at(title)[1], title.offsetHeight / 2];
+      fan = matchMedia('(min-width: 64rem)').matches ? [mid + half, ends[0][1]] : [ey, mid - half - 8];
+      const dpr = Math.min(devicePixelRatio, 2);
+      [canvas.width, canvas.height] = [w * dpr, h * dpr];
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineJoin = 'round';
+    };
+
+    // `loose` goes from 0 (tangled) to 1 (combed out).
+    const thread = (i: number, loose: number): P[] => {
+      const [a, turns, f, phase, tilt, first, last] = loops[i];
+      const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
+      const [pin, node] = [pins[i], ends[i]];
+      const ex = trunk + (i - 1) * 20 * Math.sign(ends[2][0] - ends[0][0]);
+      const loop = (u: number): V => {
+        const t = a + turns * 2 * Math.PI * u;
+        const [ox, oy] = [0.6 * Math.cos(t) + 0.4 * Math.cos(f * t + phase), 0.42 * Math.sin(t) + 0.36 * Math.sin(f * t + phase)];
+        return [mix(cx + rx * (ox * cos - oy * sin), mix(pin[0], ex, ease(u)), loose), mix(cy + ry * (ox * sin + oy * cos), mix(pin[1], ey, u), loose)];
+      };
+      const heading = (u: number): V => { const [p, q] = [loop(u - 0.001), loop(u + 0.001)]; return [q[0] - p[0], q[1] - p[1]]; };
+      const out: P[] = [];
+      const add = ([x, y]: V, seen = y) => out.push([x, y, seen]);
+      for (let n = 0; n <= TANGLE; n++) {
+        add(n < BEND ? bend(pin, [0, 1], loop(first), heading(first), n / BEND)
+          : n > TANGLE - BEND ? bend(loop(last), heading(last), [ex, ey], [0, 1], (n - TANGLE + BEND) / BEND)
+          : loop(mix(first, last, (n - BEND) / (TANGLE - 2 * BEND))));
+      }
+      // Down, across in a lane of its own, and down again onto the dot. The thread with furthest to go turns first.
+      const lane = mix(fan[0], fan[1], (i + 1) / 4);
+      const [dx, side] = [Math.abs(node[0] - ex), Math.sign(node[0] - ex)];
+      const r = Math.min(18, dx / 2, (fan[1] - fan[0]) / 4);
+      for (let y = ey; y < lane - r; y += 6) add([ex, y]);
+      const across: V[] = [];
+      for (let k = 0; k <= 8; k++) { const q = (k * Math.PI) / 16; across.push([ex + side * r * (1 - Math.cos(q)), lane - r + r * Math.sin(q)]); }
+      for (let x = r; x < dx - r; x += 8) across.push([ex + side * x, lane]);
+      for (let k = 0; k <= 8; k++) { const q = (k * Math.PI) / 16; across.push([node[0] - side * r * (1 - Math.sin(q)), lane + r * (1 - Math.cos(q))]); }
+      across.forEach((p, n) => add(p, mix(lane - r, fan[1], n / across.length)));
+      for (let y = Math.max(fan[1], lane + r); y < node[1]; y += 6) add([node[0], y]);
+      add(node);
+      return out;
+    };
+
+    let intro = still ? 1 : 0, start = 0, frame = 0;
+    let active = -1, pulse = -1, pulseAt = 0;
+    const dim = [1, 1, 1];
+    const pull = { x: 0, y: 0, dx: 0, dy: 0, amp: 0, v: 0 };
+
+    const draw = (now: number) => {
+      frame = 0;
+      start ||= now;
+      if (intro < 1) intro = Math.min(1, (now - start - 350) / 2400);
+      const top = -root.getBoundingClientRect().top;
+      // It loosens as it moves up the window, from where the reader first sees it whole.
+      const from = Math.min(cy + root.offsetTop, innerHeight * 0.6);
+      const loose = still ? 0 : 0.8 * ease((from - cy + top) / (innerHeight * 0.6));
+      // The threads run down the page with the reader.
+      const reach = still ? h : top + innerHeight * (1 - 0.24 * ease(top / 260));
+      pull.v += -0.09 * pull.amp - 0.13 * pull.v;
+      pull.amp += pull.v;
+
+      const lines = [0, 1, 2].map((i) => {
+        const p = thread(i, loose);
+        if (Math.abs(pull.amp) > 0.05) for (const q of p) {
+          const g = pull.amp * Math.exp(-((q[0] - pull.x) ** 2 + (q[1] - pull.y) ** 2) / 9000);
+          q[0] += pull.dx * g; q[1] += pull.dy * g;
+        }
+        return p.slice(0, Math.max(0, Math.ceil(ease(intro) * p.length))).filter((q, n) => n <= TANGLE || q[2] < reach);
+      });
+
+      ctx.clearRect(0, 0, w, h);
+      // Short pieces of each thread in turn, each with a dark edge, so the threads pass over and under each other.
+      const piece = 9;
+      const stroke = (p: P[], from: number, width: number, color: string) => {
+        ctx.beginPath();
+        ctx.moveTo(p[from][0], p[from][1]);
+        for (let n = from + 1; n <= Math.min(from + piece, p.length - 1); n++) ctx.lineTo(p[n][0], p[n][1]);
+        [ctx.lineWidth, ctx.strokeStyle] = [width, color];
+        ctx.stroke();
+      };
+      let moving = intro < 1 || Math.abs(pull.amp) + Math.abs(pull.v) > 0.05;
+      const longest = Math.max(...lines.map((p) => p.length));
+      for (let from = 0; from < longest; from += piece) for (const [i, p] of lines.entries()) {
+        if (from >= p.length - 1) continue;
+        ctx.lineCap = 'butt';
+        stroke(p, from, 6.5, bg);
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = dim[i];
+        stroke(p, from, 2.5, colors[i]);
+        ctx.globalAlpha = 1;
+      }
+      for (const [i, p] of lines.entries()) {
+        const goal = active < 0 || active === i ? 1 : 0.22;
+        dim[i] = mix(dim[i], goal, 0.16);
+        if (Math.abs(dim[i] - goal) > 0.01) moving = true;
+        nodes[i].toggleAttribute('data-lit', intro === 1 && ends[i][1] < reach);
+        // A light runs from the problem to its solution.
+        const k = (now - pulseAt) / 1500;
+        if (!still && k < 1 && (pulse === i || pulse === 3) && p.length) {
+          const [x, y] = p[Math.floor(ease(k) * (p.length - 1))];
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, 7);
+          ctx.fillStyle = cream;
+          ctx.fill();
+          moving = true;
+        }
+      }
+      if (intro === 1 && pulse < 0) { [pulse, pulseAt] = [3, now]; moving = !still; }
+      if (moving) ask();
+    };
+    const ask = () => { frame ||= requestAnimationFrame(draw); };
+
+    new ResizeObserver(() => { measure(); ask(); }).observe(root, { box: 'border-box' });
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+    document.fonts.ready.then(() => { if (!signal.aborted) { measure(); ask(); } });
+    if (still) return;
+    document.addEventListener('scroll', () => { if (root.getBoundingClientRect().bottom > 0) ask(); }, { passive: true, signal });
+    root.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const o = root.getBoundingClientRect();
+      const speed = Math.hypot(e.movementX, e.movementY);
+      if (speed < 2) return;
+      Object.assign(pull, { x: e.clientX - o.left, y: e.clientY - o.top, dx: e.movementX / speed, dy: e.movementY / speed });
+      pull.v = Math.min(5, pull.v + speed * 0.06);
+      ask();
+    }, { signal });
+    for (const el of root.querySelectorAll<HTMLElement>('[data-thread]')) {
+      el.addEventListener('pointerenter', () => { active = pulse = Number(el.dataset.thread); pulseAt = performance.now(); ask(); }, { signal });
+      el.addEventListener('pointerleave', () => { active = -1; ask(); }, { signal });
+    }
+  });
+</script>
