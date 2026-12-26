@@ -45,8 +45,8 @@
     const nodes = [...root.querySelectorAll<HTMLElement>('[data-node]')];
 
     let w = 0, h = 0, fan: V = [0, 0], cx = 0, cy = 0, rx = 0, ry = 0, ey = 0, trunk = 0, stacked = false, inward = 1;
-    // Where each thread ends, and the x it comes down at.
-    let pins: V[] = [], ends: V[] = [], cols: number[] = [];
+    // Where each thread ends, the x it comes down at and, stacked, how far above its end it turns in.
+    let pins: V[] = [], ends: V[] = [], cols: number[] = [], drops: number[] = [];
     const measure = () => {
       // Offsets, not getBoundingClientRect: these elements are moving in while the threads are measured.
       const at = (el: HTMLElement): V => {
@@ -61,10 +61,15 @@
       ey = cy + ry * 1.2;
       pins = [...root.querySelectorAll<HTMLElement>('[data-pin]')].map(at);
       ends = nodes.map(at);
-      // Stacked, the threads come down beside the cards and turn in, the first card's thread nearest so none cross.
+      // Stacked, the threads come down beside the services and turn in over the top, the first service's thread nearest so none cross.
       stacked = !matchMedia('(min-width: 64rem)').matches;
       inward = document.documentElement.dir === 'rtl' ? -1 : 1;
-      cols = ends.map(([x], i) => (stacked ? x - inward * (11 + i * 11) : x));
+      cols = ends.map(([x], i) => {
+        if (!stacked) return x;
+        const card = nodes[i].closest<HTMLElement>('[data-thread]')!;
+        return at(card)[0] - inward * (card.offsetWidth / 2 + 11 + i * 11);
+      });
+      drops = nodes.map((n) => (stacked ? n.offsetTop + n.offsetHeight / 2 + 16 : 0));
       // The last thread drops straight onto its dot when that is almost below the tangle, instead of a tiny jog.
       const straight = cols[2] - 20 * Math.sign(cols[2] - cols[0]);
       trunk = Math.abs(straight - cx) < 60 ? straight : cx;
@@ -107,9 +112,14 @@
       for (let x = r; x < dx - r; x += 8) across.push([ex + side * x, lane]);
       for (let k = 0; k <= 8; k++) { const q = (k * Math.PI) / 16; across.push([col - side * r * (1 - Math.sin(q)), lane + r * (1 - Math.cos(q))]); }
       across.forEach((p, n) => add(p, mix(lane - r, fan[1], n / across.length)));
-      const turn = stacked ? 10 : 0;
-      for (let y = Math.max(fan[1], lane + r); y < node[1] - turn; y += 6) add([col, y]);
-      for (let k = 0; k <= 6 && turn; k++) { const q = (k * Math.PI) / 12; add([col + inward * turn * (1 - Math.cos(q)), node[1] - turn + turn * Math.sin(q)]); }
+      const [turn, over] = [stacked ? 10 : 0, node[1] - drops[i]];
+      for (let y = Math.max(fan[1], lane + r); y < over - turn; y += 6) add([col, y]);
+      if (stacked) {
+        const corner = (f: (q: number) => V) => { for (let k = 0; k <= 6; k++) add(f((k * Math.PI) / 12)); };
+        corner((q) => [col + inward * turn * (1 - Math.cos(q)), over - turn + turn * Math.sin(q)]);
+        for (let x = col + inward * 2 * turn; (node[0] - x) * inward > turn; x += inward * 8) add([x, over]);
+        corner((q) => [node[0] - inward * turn * (1 - Math.sin(q)), over + turn * (1 - Math.cos(q))]);
+      }
       add(node);
       return out;
     };

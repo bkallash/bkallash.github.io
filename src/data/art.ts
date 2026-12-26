@@ -11,6 +11,8 @@ export interface Drawing {
   extra?: string;
   /** Height at which the line runs in from the edge of the window. */
   runsIn?: number;
+  /** Has a tick in it, which Arabic doesn't mirror. */
+  upright?: boolean;
 }
 
 const f = (n: number) => +n.toFixed(1);
@@ -56,6 +58,41 @@ const plane: Drawing = {
   runsIn: 214,
 };
 
+/* One per service. Each line starts at (160, 18), the hole in the sheet where the thread arrives. */
+const answers: Drawing = {
+  w: 320,
+  h: 224,
+  line: [[160, 18], [166, 40], [190, 48, 1], [250, 48, 1], [284, 82, 1], [284, 190, 1], [190, 190, 1], [190, 48, 1], [190, 128, 1], [168, 122], [146, 130, 1], [146, 92, 1], [36, 92, 1], [36, 164, 1], [56, 164, 1], [56, 190, 1], [82, 164, 1], [146, 164, 1], [146, 130, 1]],
+  cuts: [
+    { fill: 'cream', pts: [[196, 56, 1], [248, 53, 1], [292, 88, 1], [290, 198, 1], [195, 196, 1]] },
+    { fill: 'cream', pts: [[43, 99, 1], [153, 97, 1], [152, 171, 1], [88, 170, 1], [61, 198, 1], [62, 171, 1], [42, 170, 1]] },
+    { fill: 'tomato', pts: [[203, 112, 1], [274, 110, 1], [275, 132, 1], [204, 133, 1]] },
+    { fill: 'tomato', pts: [[50, 130, 1], [124, 129, 1], [125, 150, 1], [51, 151, 1]] },
+  ],
+  extra: 'M250 48v34h34M206 96h32M206 151h62M206 170h42M52 112h72',
+};
+
+const disc = (x: number, y: number, r: number): Pt[] => arc(x + 4, y + 5, r, 0, 330);
+const agents: Drawing = {
+  w: 320,
+  h: 224,
+  upright: true,
+  line: [[160, 18], [120, 32], ...arc(58, 90, 29, -90, -630), ...arc(160, 90, 29, 90, -270), ...arc(262, 90, 29, 90, -270), [298, 134], [290, 180], [236, 206], [160, 210], [122, 190], [128, 168], [140, 168], [157, 188, 1], [196, 142, 1]],
+  cuts: [...[58, 160, 262].map((x) => ({ fill: 'cream', pts: disc(x, 90, 28) })), { fill: 'marigold', pts: disc(158, 168, 26) }],
+  extra: 'M44 81h28v19H44zM44 82l14 10 14-10M149 75h14l9 9v22h-23zM156 92h9M248 80h28v23h-28zM248 88h28M255 75v6M269 75v6',
+};
+
+const product: Drawing = {
+  w: 320,
+  h: 224,
+  line: [[160, 18], [160, 48, 1], [284, 48, 1], [284, 194, 1], [36, 194, 1], [36, 48, 1], [160, 48, 1], [178, 84], [216, 98, 1], [226, 128], [256, 138, 1], [226, 148], [216, 178, 1], [206, 148], [176, 138, 1], [206, 128], [216, 98, 1]],
+  cuts: [
+    { fill: 'cream', pts: [[42, 56, 1], [292, 53, 1], [290, 202, 1], [43, 200, 1]] },
+    { fill: 'marigold', pts: [[220, 102, 1], [230, 133], [262, 143, 1], [231, 153], [221, 184, 1], [211, 153], [180, 143, 1], [211, 132]] },
+  ],
+  extra: 'M36 74h248M52 61h.1M64 61h.1M76 61h.1M56 104h64M56 126h86M56 148h74M56 170h48',
+};
+
 /* Olive branch, for the About page. */
 const olive: Drawing = (() => {
   const nodes: [number, number, number, number][] = [[96, 330, -160, 84], [118, 300, -20, 100], [142, 262, -152, 98], [222, 152, 4, 96], [246, 122, -128, 84], [280, 90, -40, 96]];
@@ -69,5 +106,5 @@ const olive: Drawing = (() => {
   };
 })();
 
-export const art = { plane, olive };
+export const art = { answers, agents, product, plane, olive };
 export type ArtName = keyof typeof art;

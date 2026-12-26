@@ -31,10 +31,10 @@ _Avoid_: capability, feature
 Sells to a Client, in this order: their problem, what Bayan can fix, proof, why Bayan, how it goes, contact. It is never built around one Project or one metric: Projects appear as equal cards, and their numbers and details live on their Case Study pages.
 
 **Threads**:
-The picture that carries the home page. Three client problems, each on a note, run into one tangle and come out as three straight threads, one per Service, each in its own colour. Each thread carries on into its Service's drawing. The page ends on a yellow sheet, where one line becomes a paper plane: the message sent. The rest of the look is dark, calm and precise, with no cartoon characters. Motion is slow, tied to scrolling, and off for people who ask for less.
+The picture that carries the home page. Three client problems, each on a note, run into one tangle and come out as three straight threads, one per Service, each in its own colour. Each thread ends in a hole at the top of a flat sheet of coloured paper and goes on as one dark line that draws the Service. The page ends the same way: a yellow sheet, where one line becomes a paper plane, the message sent. Everything else is dark, calm and precise: no gradients, no cartoon characters. Motion is slow, tied to scrolling, and off for people who ask for less.
 
-**Method**:
-Why a Client should pick Bayan: AI built like an experiment. Estimate the expected value (what a feature earns or saves, minus its running cost and the cost of its mistakes), test one idea at a time, and score every version on the Client's real cases before launch. The test sheet on the home page is an invented example and is labelled as one.
+**Why work with me**:
+One statement: a Client doesn't need a whole team, because one person builds the agents, the RAG system and the app around them. It names the tools Clients search for, each in its Service's colour. Under it, one line on expected value: Bayan says so when a feature isn't worth building. Testing is mentioned in the process and the FAQ, not here.
 
 **Case Study**:
 A short page for one Featured Project covering the problem, the approach, the stack, screenshots and results. It never includes code or a demo when the Client hasn't allowed one.

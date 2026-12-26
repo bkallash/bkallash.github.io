@@ -12,7 +12,7 @@ const { name, now, class: cls } = Astro.props;
 const a = art[name];
 ---
 
-<svg class:list={['art', { run: now }, cls]} viewBox={`0 0 ${a.w} ${a.h}`} aria-hidden="true">
+<svg class:list={['art', { run: now, upright: a.upright }, cls]} viewBox={`0 0 ${a.w} ${a.h}`} aria-hidden="true">
   {a.cuts.map((c, i) => <path class="cut" style={`--i:${i}`} fill={`var(--color-${c.fill})`} d={smooth(c.pts, true)} />)}
   <g class="ink">
     {a.runsIn && <path class="before" d={`M-1600 ${a.runsIn}H0`} />}
@@ -23,8 +23,8 @@ const a = art[name];
 
 <style>
   .art { display: block; width: 100%; height: auto; overflow: visible; }
-  :global([dir='rtl']) .art { transform: scaleX(-1); }
-  .ink { fill: none; stroke: var(--ink, var(--color-cream)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  :global([dir='rtl']) .art:not(.upright) { transform: scaleX(-1); }
+  .ink { fill: none; stroke: var(--ink, var(--color-cream)); stroke-width: var(--ink-width, 5); stroke-linecap: round; stroke-linejoin: round; }
   .cut { transform-box: fill-box; transform-origin: center; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -32,11 +32,14 @@ const a = art[name];
     .armed:not(.run) .draw { stroke-dashoffset: 1; }
     .armed:not(.run) :is(.cut, .late, .before) { opacity: 0; }
     .run .draw { animation: ink 1.7s cubic-bezier(.5, .1, .3, 1) both; }
+    /* Pointing at a service draws it again. "ink" stays in the list, so it doesn't replay when the pointer leaves. */
+    :global(.service:hover) .run .draw { animation: ink 1.7s cubic-bezier(.5, .1, .3, 1) both, again 1.3s cubic-bezier(.5, .1, .3, 1) both; }
     .run .cut { animation: pop .55s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 90ms) both; }
     .run .before { animation: show .3s both; }
     .run .late { animation: show .4s 1s both; }
   }
   @keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes again { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes pop { from { opacity: 0; transform: scale(.8) rotate(-3deg); } }
   @keyframes show { from { opacity: 0; } }
 </style>
@@ -51,7 +54,7 @@ const a = art[name];
         e.target.classList.add('run');
         io.unobserve(e.target);
       }
-    }, { threshold: 0.3 });
+    }, { threshold: 0.3, rootMargin: '0px 0px -15% 0px' });
     for (const svg of document.querySelectorAll('.art:not(.run)')) {
       svg.classList.add('armed');
       io.observe(svg);

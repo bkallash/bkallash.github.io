@@ -41,32 +41,11 @@ const en = {
     ],
   },
 
+  // Words in {braces} are the terms in shared.ts.
   why: {
     title: 'Why work with me',
-    line: 'I build AI the way a scientist runs an experiment: start with a question, test it, and let the results decide.',
-    items: [
-      { name: 'Is it worth building?', text: 'Before I build, I estimate the feature’s expected value. If it won’t pay off, I’ll tell you.' },
-      { name: 'One idea at a time', text: 'I start simple, test each change and keep only what makes the results better.' },
-      { name: 'Proof on your real cases', text: 'We turn examples from your work into a test. Every version takes it, and you see the results before launch.' },
-    ],
-    // An invented example. It shows the method, not a result.
-    sheet: {
-      title: 'Example test sheet',
-      cases: ['Everyday question', 'Question with typos', 'Answer isn’t in the files', 'Two files disagree', 'Needs a person to decide'],
-      version: 'Version',
-      passed: 'Passed',
-      failed: 'Failed',
-      worth: 'Worth launching?',
-      verdicts: ['No', 'Not yet', 'Yes'],
-      value: 'Expected value',
-      terms: ['What it earns or saves', 'cost to run it', 'cost of its mistakes'],
-    },
-  },
-
-  tools: {
-    title: 'Tools I use',
-    line: 'I build the AI and the software around it, so you deal with one person.',
-    groups: ['For the AI', 'For the software around it'],
+    say: 'You don’t need a whole team. I build agents with {LangGraph}, {LangChain} and {MCP}, {RAG} systems with {Python} and {PostgreSQL}, and the app around them with {FastAPI}, {Laravel} and {React}. They run on {Claude}, {OpenAI} or {Gemini}.',
+    worth: 'First I work out what it should earn or save you. If it isn’t worth building, I’ll tell you.',
   },
 
   process: {
