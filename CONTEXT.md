@@ -37,8 +37,8 @@ The picture that carries the home page. Three client problems, each on a note, r
 One statement: a Client doesn't need a whole team, because one person builds the agents, the RAG system and the app around them. It names the tools Clients search for, each in its Service's colour. Under it, one line on expected value: Bayan says so when a feature isn't worth building. Testing is mentioned in the process and the FAQ, not here.
 
 **Process**:
-How an AI system gets built, in six steps a Client understands: we talk about the problem (requirements), we agree on the goal, we write the exam (evaluation set), I build it, the AI takes the exam (testing), we check it paid off (measured value). "Exam" is the plain word for evaluation, in both languages.
-_Avoid_: evals, requirements, iteration
+How an AI system gets built, in six steps a Client understands: we talk about the problem (requirements), we agree on the goal, we set the standard (evaluation set), I build it, you see it work (testing), we check it paid off (measured value).
+_Avoid_: test, exam, evals, requirements, iteration
 
 **Case Study**:
 A short page for one Featured Project covering the problem, the approach, the stack, screenshots and results. It never includes code or a demo when the Client hasn't allowed one.

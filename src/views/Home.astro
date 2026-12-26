@@ -20,7 +20,7 @@ const threads = [
   { art: 'agents', color: 'tomato', project: 'invoice-ocr' },
   { art: 'product', color: 'leaf', project: 'cv-tailor' },
 ] as const satisfies { art: string; color: string; project: Slug }[];
-// One small drawing per step of the process. The exam sheet is empty when it is written and ticked when it is taken.
+// One small drawing per step of the process. The list is open when the standard is set and ticked when the AI meets it.
 const stepArt = [
   'M7 9h34v23H23l-9 9v-9H7zM14 17h20M14 24h12',
   'M22 9a17 17 0 1 0 17 17M22 18a8 8 0 1 0 8 8M22 26 40 8M32 8h8v8',
@@ -55,7 +55,6 @@ const said = t.why.say.split(' ').map((w) => w.match(/^(.*)\{(.+)\}(.*)$/)?.slic
           <a href="#contact" class="btn">{h.cta}</a>
           <a href="#projects" class="btn-quiet">{h.see}</a>
         </p>
-        <p data-reveal style="--i:13" class="mt-7 flex items-center gap-2.5 text-base text-muted"><span class="size-2 shrink-0 rounded-full bg-leaf" aria-hidden="true"></span>{h.open}</p>
       </div>
 
       <div class="problems">
