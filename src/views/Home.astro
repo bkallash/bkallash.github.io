@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ServiceArt from '../components/ServiceArt.astro';
 import { copy, href, type Lang } from '../data/i18n';
 import { links, skills, type Slug } from '../data/shared';
 
@@ -10,100 +11,172 @@ interface Props {
 const { lang } = Astro.props;
 const t = copy[lang];
 const a = t.about;
+const c = t.contact;
 const selected: Slug[] = ['cv-tailor', 'invoice-ocr', 'zakat-chat'];
-const contacts = [
-  { label: t.contact.email, value: links.email, href: `mailto:${links.email}`, ltr: true },
-  { label: t.contact.whatsapp, value: t.contact.whatsappValue, href: links.whatsapp },
-  { label: t.contact.linkedin, value: 'in/bayankallash', href: links.linkedin, ltr: true },
-  { label: t.contact.github, value: 'bkallash', href: links.github, ltr: true },
-  { label: t.contact.upwork, value: t.contact.upworkValue, href: links.upwork },
-  { label: t.ui.cv, value: t.ui.downloadCv, href: links.cv, download: true },
+const services = ['documents', 'answers', 'workflows', 'products'] as const;
+// Where each hero chip starts before it settles: x (% of the list width), y (px), tilt (deg).
+const scatter = [[30, 110, -9], [4, 165, 8], [52, -85, 12], [10, -175, -11], [56, -30, 6]];
+const mail = `mailto:${links.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(c.message)}`;
+const primary = [
+  { label: c.whatsapp, value: c.whatsappValue, href: `${links.whatsapp}?text=${encodeURIComponent(c.message)}` },
+  { label: c.email, value: links.email, href: mail, ltr: true },
 ];
+const more = [
+  { label: c.upwork, href: links.upwork },
+  { label: c.linkedin, href: links.linkedin },
+  { label: c.github, href: links.github },
+];
+const title = 'text-gradient text-3xl font-medium text-balance sm:text-4xl ltr:tracking-tight';
 const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
 ---
 
 <Base lang={lang} title={t.home.title} description={t.home.line}>
-  <section class="pt-14 pb-20 sm:pt-24 sm:pb-24">
-    <h1 data-reveal style="--i:1" class="text-gradient text-5xl font-medium sm:text-6xl ltr:tracking-tight">{t.name}</h1>
-    <p data-reveal style="--i:2" class="mt-3 text-2xl text-muted sm:text-3xl">{t.role}</p>
-    <p class="mt-8 max-w-[40ch] text-xl text-pretty">
-      {t.home.line.split(' ').map((w, i) => <><span class="word" style={`--i:${i}`}>{w}</span>{' '}</>)}
-    </p>
-    <p data-reveal style="--i:9" class="mt-10 flex flex-wrap gap-3 text-base">
-      <a href="#contact" class="rounded-md bg-linear-to-b from-white to-[#c9c9c9] px-5 py-2.5 font-medium text-bg transition hover:opacity-85 active:scale-[.98]">{t.nav.contact}</a>
-      <a href={links.cv} download class="group rounded-md border border-line px-5 py-2.5 transition hover:border-white/40 active:scale-[.98]">
-        {t.ui.downloadCv} <span class="inline-block transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
-      </a>
-    </p>
-  </section>
-
-  <section id="about" class="scroll-mt-6 fade-rule py-16">
-    <h2 class="heading">{a.title}</h2>
-    <div class="on-scroll mt-5 max-w-[62ch] space-y-4 text-lg text-pretty">
-      <p>{a.bio[0]}</p>
-      <p class="text-muted">{a.bio[1]}</p>
+  <section class="grid items-center gap-16 pt-14 pb-24 sm:pt-20 lg:min-h-[min(46rem,calc(100dvh-5rem))] lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:pt-6 lg:pb-20">
+    <div>
+      <h1 data-reveal style="--i:1" class="text-gradient text-[2.6rem] leading-[1.08] font-medium text-balance ltr:tracking-tight sm:ltr:text-6xl sm:rtl:text-5xl">{t.home.headline}</h1>
+      <p class="mt-7 max-w-[46ch] text-lg text-pretty sm:text-xl">
+        {t.home.line.split(' ').map((w, i) => <><span class="word" style={`--i:${i}`}>{w}</span>{' '}</>)}
+      </p>
+      <p data-reveal style="--i:9" class="mt-10 flex flex-wrap gap-3 text-base">
+        <a href="#contact" class="btn">{t.home.cta}</a>
+        <a href="#services" class="btn-quiet">{t.home.see}</a>
+      </p>
     </div>
 
-    <dl class="mt-10 divide-y divide-line border-t border-line">
-      <div class={row}>
-        <dt class="text-muted">{a.education}</dt>
-        <dd>
-          <p>{a.degree}</p>
-          <p class="mt-1 text-muted">{a.courses}</p>
-        </dd>
-      </div>
-      <div class={row}>
-        <dt class="text-muted">{a.built}</dt>
-        <dd><ul class="flex flex-wrap gap-x-5 gap-y-1">{skills.built.map((s) => <li>{s}</li>)}</ul></dd>
-      </div>
-      <div class={row}>
-        <dt class="text-muted">{a.also}</dt>
-        <dd><ul class="flex flex-wrap gap-x-5 gap-y-1 text-muted">{skills.also.map((s) => <li>{s}</li>)}</ul></dd>
-      </div>
-    </dl>
+    <ul class="pile">
+      {
+        t.home.pile.map((p, i) => (
+          <li class:list={[{ person: 'person' in p }]} style={`--i:${i};--x:${scatter[i][0]};--y:${scatter[i][1]}px;--r:${scatter[i][2]}deg`}>
+            <span class="chip">{p.from}</span>
+            <span class="wire" aria-hidden="true" />
+            <span class="done">{p.to}</span>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
-  <section id="projects" class="scroll-mt-6 fade-rule py-16">
+  <section id="services" class="fade-rule py-20 sm:py-24">
+    <h2 class={title}>{t.services.title}</h2>
+    <ul class="panel relative mt-10 grid overflow-hidden rounded-2xl border border-line sm:grid-cols-2">
+      {
+        services.map((key) => (
+          <li class="border-line p-6 not-first:border-t sm:p-9 sm:even:border-s sm:nth-2:border-t-0">
+            <ServiceArt name={key} />
+            <h3 class="mt-8 text-xl font-medium sm:text-2xl">{t.services.items[key].name}</h3>
+            <p class="mt-3 max-w-[52ch] text-base text-muted text-pretty">{t.services.items[key].line}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="projects" class="fade-rule py-20 sm:py-24">
     <div class="flex flex-wrap items-baseline justify-between gap-4">
-      <h2 class="heading">{t.home.selected}</h2>
+      <h2 class={title}>{t.home.selected}</h2>
       <a href={href(lang, '/work')} class="text-muted transition-colors hover:text-fg">
         {t.home.allProjects} <span class="inline-block rtl:-scale-x-100" aria-hidden="true">→</span>
       </a>
     </div>
-    <div class="mt-8 grid gap-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+    <div class="mt-10 grid gap-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
       {selected.map((slug) => <ProjectCard lang={lang} slug={slug} />)}
     </div>
   </section>
 
-  <section id="contact" class="fade-rule py-16">
-    <div class="panel on-scroll relative isolate overflow-hidden rounded-2xl border border-line px-6 py-10 sm:px-12 sm:py-14">
+  <section id="process" class="fade-rule py-20 sm:py-24">
+    <h2 class={title}>{t.process.title}</h2>
+    <ol class="steps mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+      {
+        t.process.steps.map((s, i) => (
+          <li style={`--i:${i}`} class="relative pt-7 lg:pe-8">
+            <span class="track" aria-hidden="true" />
+            <h3 class="text-lg font-medium">{s.name}</h3>
+            <p class="mt-2 text-base text-muted text-pretty">{s.text}</p>
+            <p class="mt-4 text-base text-pretty"><span class="text-muted">{t.process.gets}</span> {s.get}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="faq" class="fade-rule grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1.6fr]">
+    <h2 class={title}>{t.faq.title}</h2>
+    <div class="divide-y divide-line border-y border-line">
+      {
+        t.faq.items.map((f) => (
+          <details class="group">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span class="text-2xl leading-none font-light text-muted transition-transform duration-300 group-open:rotate-45 group-hover:text-fg" aria-hidden="true">+</span>
+            </summary>
+            <p class="max-w-[60ch] pb-6 text-base text-muted text-pretty">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="about" class="fade-rule grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1.6fr]">
+    <h2 class={title}>{a.title}</h2>
+    <div>
+      <div class="on-scroll max-w-[62ch] space-y-4 text-lg text-pretty">
+        <p>{a.bio[0]}</p>
+        <p class="text-base text-muted">{a.bio[1]}</p>
+      </div>
+      <dl class="mt-10 divide-y divide-line border-y border-line text-base">
+        <div class={row}>
+          <dt class="text-muted">{a.education}</dt>
+          <dd>
+            <p>{a.degree}</p>
+            <p class="mt-1 text-muted">{a.courses}</p>
+          </dd>
+        </div>
+        <div class={row}>
+          <dt class="text-muted">{a.built}</dt>
+          <dd><ul class="flex flex-wrap gap-x-5 gap-y-1">{skills.built.map((s) => <li>{s}</li>)}</ul></dd>
+        </div>
+        <div class={row}>
+          <dt class="text-muted">{a.also}</dt>
+          <dd><ul class="flex flex-wrap gap-x-5 gap-y-1 text-muted">{skills.also.map((s) => <li>{s}</li>)}</ul></dd>
+        </div>
+      </dl>
+      <a href={links.cv} download class="btn-quiet group mt-8 inline-block text-base">
+        {t.ui.downloadCv} <span class="inline-block transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="contact" class="fade-rule py-20 sm:py-24">
+    <div class="panel on-scroll relative isolate overflow-hidden rounded-2xl border border-line px-6 py-12 sm:px-12 sm:py-20">
       <div class="halo" aria-hidden="true"></div>
-      <h2 class="heading">{t.nav.contact}</h2>
-      <p class="text-gradient mt-3 max-w-[24ch] text-3xl font-medium text-pretty sm:text-4xl ltr:tracking-tight">{t.contact.line}</p>
+      <h2 class="text-gradient max-w-[18ch] text-4xl font-medium text-balance sm:text-6xl ltr:tracking-tight">{c.title}</h2>
+      <p class="mt-4 max-w-[44ch] text-lg text-muted text-pretty">{c.line}</p>
       <ul class="mt-10 grid gap-3 sm:grid-cols-2">
         {
-          contacts.map((c) => (
+          primary.map((l) => (
             <li>
               <a
-                href={c.href}
-                download={c.download}
-                target={c.href.startsWith('http') ? '_blank' : undefined}
+                href={l.href}
+                target={l.href.startsWith('http') ? '_blank' : undefined}
                 rel="noopener"
-                class="group flex items-center justify-between gap-4 rounded-xl border border-line bg-black/60 px-5 py-4 backdrop-blur-sm transition duration-200 hover:border-white/35 hover:bg-white/[.06] active:scale-[.98]"
+                class="group flex items-center justify-between gap-4 rounded-xl border border-line bg-black/60 px-5 py-5 transition duration-200 hover:border-white/35 hover:bg-white/[.06] active:scale-[.98]"
               >
                 <span class="min-w-0">
-                  <span class="block text-sm text-muted">{c.label}</span>
-                  <span class="block truncate" dir={c.ltr ? 'ltr' : undefined}>{c.value}</span>
+                  <span class="block text-sm text-muted">{l.label}</span>
+                  <span class="block truncate" dir={l.ltr ? 'ltr' : undefined}>{l.value}</span>
                 </span>
-                <span
-                  class:list={[
-                    'grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition duration-200 group-hover:border-white/40 group-hover:text-fg',
-                    c.download ? 'group-hover:translate-y-0.5' : 'rtl:-scale-x-100 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5',
-                  ]}
-                  aria-hidden="true"
-                >
-                  {c.download ? '↓' : '↗'}
-                </span>
+                <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition duration-200 group-hover:border-white/40 group-hover:text-fg group-hover:-translate-y-0.5 rtl:-scale-x-100 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-base">
+        {
+          more.map((l) => (
+            <li>
+              <a href={l.href} target="_blank" rel="noopener" class="text-muted transition-colors hover:text-fg">
+                {l.label} <span class="inline-block rtl:-scale-x-100" aria-hidden="true">↗</span>
               </a>
             </li>
           ))
@@ -114,6 +187,61 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6';
 </Base>
 
 <style>
+  /*
+    Hero: scattered pieces of work settle into a tidy list, then each one gets its result.
+    Plays once in about 4 seconds. Without motion it is simply the finished list.
+  */
+  .pile { --dir: 1; container-type: inline-size; display: grid; gap: 1.1rem; font-size: clamp(.8125rem, 3.7vw, 1rem); }
+  :global([dir='rtl']) .pile { --dir: -1; }
+  .pile li { display: flex; align-items: center; gap: clamp(.4rem, 2vw, .75rem); }
+  .chip {
+    position: relative;
+    flex: none;
+    padding: .6rem clamp(.7rem, 3vw, .95rem);
+    border: 1px solid #ffffff2b;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #1b1b1b, #0c0c0c);
+    box-shadow: 0 10px 30px #000, inset 0 1px 0 #ffffff14;
+    white-space: nowrap;
+  }
+  .wire { position: relative; flex: 1; min-width: .75rem; height: 1px; background: linear-gradient(90deg, #ffffff14, #ffffff59); transform-origin: left; }
+  :global([dir='rtl']) .wire { background: linear-gradient(270deg, #ffffff14, #ffffff59); transform-origin: right; }
+  .done { color: var(--color-muted); }
+  .done::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-end: .55rem; border-radius: 50%; background: var(--color-fg); vertical-align: .1em; }
+  .person .done { color: var(--color-flag); }
+  .person .done::before { background: none; box-shadow: inset 0 0 0 1.5px var(--color-flag); }
+
+  /* Process: one line that lights up step by step as the section scrolls in. */
+  .steps { view-timeline-name: --steps; }
+  .track { position: absolute; inset-inline: 0; top: 0; height: 1px; background: var(--color-line); }
+  .track::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #fff, #ffffff80); transform-origin: left; }
+  :global([dir='rtl']) .track::before { background: linear-gradient(270deg, #fff, #ffffff80); transform-origin: right; }
+  .track::after { content: ''; position: absolute; inset-inline-start: 0; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-fg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chip {
+      animation: show .6s ease-out both, settle 1s cubic-bezier(.6, 0, .15, 1) both;
+      animation-delay: calc(var(--i) * 90ms + 200ms), calc(var(--i) * 110ms + 1500ms);
+    }
+    .wire { animation: draw .5s ease-out both; animation-delay: calc(var(--i) * 140ms + 2500ms); }
+    .done { animation: result .5s ease-out both; animation-delay: calc(var(--i) * 140ms + 2850ms); }
+    details::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.2, .7, .2, 1), content-visibility .35s allow-discrete; }
+    details[open]::details-content { height: auto; }
+    details { interpolate-size: allow-keywords; }
+    @supports (animation-timeline: view()) {
+      .track::before {
+        animation-name: draw;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --steps;
+        animation-range: cover calc(18% + var(--i) * 8%) cover calc(26% + var(--i) * 8%);
+      }
+    }
+  }
+  @keyframes show { from { opacity: 0; } }
+  @keyframes settle { from { transform: translate(calc(var(--x) * 1cqi * var(--dir)), var(--y)) rotate(var(--r)); } }
+  @keyframes result { from { opacity: 0; transform: translateX(calc(-8px * var(--dir))); } }
+
   /* Panel: a faint vertical wash, and a lit top edge that fades out toward both corners. */
   .panel { background: linear-gradient(180deg, #ffffff0a, #ffffff03 60%); }
   .panel::before {

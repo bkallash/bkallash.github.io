@@ -14,9 +14,9 @@ const t = copy[lang];
 const other: Lang = lang === 'en' ? 'ar' : 'en';
 const path = Astro.url.pathname.replace(/^\/ar(?=\/|$)/, '') || '/';
 const nav = [
-  { label: t.about.title, href: href(lang, '/#about') },
+  { label: t.nav.services, href: href(lang, '/#services') },
   { label: t.work.title, href: href(lang, '/work'), current: path.startsWith('/work') },
-  { label: t.nav.contact, href: href(lang, '/#contact') },
+  { label: t.about.title, href: href(lang, '/#about') },
 ];
 ---
 
@@ -46,10 +46,10 @@ const nav = [
   <body class="min-h-dvh">
     <a href="#main" class="skip">{t.ui.skip}</a>
     <div class="backdrop" aria-hidden="true" transition:persist></div>
-    <div class="mx-auto max-w-4xl px-5 sm:px-8">
-      <header class="flex flex-wrap items-center gap-x-8 gap-y-2 py-6 text-[0.9375rem]">
+    <header class="bar z-10 text-[0.9375rem] sm:sticky sm:top-0">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:gap-x-8 sm:px-8">
         <a href={href(lang, '/')} class="me-auto font-medium">{t.name}</a>
-        <nav aria-label={t.ui.nav}>
+        <nav aria-label={t.ui.nav} class="order-last w-full sm:order-none sm:w-auto">
           <ul class="flex gap-6">
             {
               nav.map((n) => (
@@ -68,9 +68,23 @@ const nav = [
           </ul>
         </nav>
         <a href={href(other, path)} hreflang={other} lang={other} class="text-muted transition-colors hover:text-fg">{t.ui.switchTo}</a>
-      </header>
+        <a href={href(lang, '/#contact')} class="btn-quiet py-1.5 px-4">{t.nav.contact}</a>
+      </div>
+    </header>
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
       <main id="main">
         <slot />
+        {
+          path.startsWith('/work') && (
+            <section class="fade-rule flex flex-wrap items-center justify-between gap-6 py-14">
+              <div>
+                <h2 class="heading">{t.caseStudy.ask}</h2>
+                <p class="mt-1 max-w-[50ch] text-muted">{t.contact.line}</p>
+              </div>
+              <a href={href(lang, '/#contact')} class="btn text-base">{t.home.cta}</a>
+            </section>
+          )
+        }
       </main>
       <footer class="flex flex-wrap items-center justify-between gap-4 fade-rule py-8 text-sm text-muted">
         <span>{t.status}</span>

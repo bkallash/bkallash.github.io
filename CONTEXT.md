@@ -1,6 +1,6 @@
 # Portfolio
 
-A bilingual (English/Arabic) personal site for Bayan Kallash, a freelance AI engineer. It tells recruiters and clients what Bayan does within seconds, in plain language.
+A bilingual (English/Arabic) personal site for Bayan Kallash, a freelance AI engineer. It exists to win freelance clients: a business owner should know what Bayan does and how it helps them within seconds, in plain language. Recruiters are served too, through About, the CV and the Case Studies.
 
 ## Language
 
@@ -24,8 +24,12 @@ A recent, substantial Project with its own **Case Study** page. Currently the In
 **Folio**:
 The system Bayan built for Itqan Consulting. It is not a Project itself. It contains two Projects, the Invoice extractor and the Regulation chat, and each of their Case Studies says it is part of Folio.
 
-**Capability**:
-A broad area of AI engineering Bayan offers, such as reading documents, answering from sources, coordinating agents, or measuring quality. Each Capability is described in plain language and points to the Projects that prove it. Capabilities speak to Clients about what Bayan *can* build. Projects show what Bayan *has* built.
+**Service**:
+Something a Client can hire Bayan for, named by the problem it solves ("Stop typing documents by hand"), never by the technology. There are four, shown with equal weight on the home page.
+_Avoid_: capability, feature
+
+**Home page**:
+Sells Bayan's Services as a whole. It is never built around one Project or one metric: Projects appear as equal cards with a one-line summary, and their numbers and details live on their Case Study pages. Technical terms appear only in About.
 
 **Case Study**:
 A short page for one Featured Project covering the problem, the approach, the stack, screenshots and results. It never includes code or a demo when the Client hasn't allowed one.
@@ -35,4 +39,4 @@ A Project with one line and external links only, and no Case Study.
 _Avoid_: other project, side project
 
 **About**:
-Who Bayan is: a short bio, education and skills. A section on the home page, shown before the Projects. Education lives here, not in a section of its own.
+Who Bayan is: a short bio, education and skills. A section on the home page, shown after the Services, Projects and process. Education lives here, not in a section of its own.

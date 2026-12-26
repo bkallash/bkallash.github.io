@@ -1,7 +1,6 @@
 const en = {
   name: 'Bayan Kallash',
-  role: 'AI Engineer',
-  status: 'Available for remote roles and freelance projects',
+  status: 'Available for freelance projects and remote roles',
 
   ui: {
     skip: 'Skip to content',
@@ -9,30 +8,65 @@ const en = {
     home: 'Home',
     breadcrumb: 'Breadcrumb',
     switchTo: 'عربي',
-    cv: 'CV',
     downloadCv: 'Download CV',
   },
 
-  nav: { contact: 'Contact' },
+  nav: { services: 'Services', contact: 'Contact' },
 
   home: {
-    title: 'Bayan Kallash · AI Engineer',
-    line: 'I build AI features, RAG, and evaluated multi‑agent workflows, along with the web apps and system design behind them.',
+    title: 'Bayan Kallash · AI tools that take repetitive work off your team',
+    headline: 'I build AI tools that take repetitive work off your team.',
+    line: 'They read documents, answer questions, and check and sort what comes in. You get a working tool that fits how your team already works.',
+    cta: 'Tell me about your task',
+    see: 'See what I can build',
+    // Everyday work in, finished work out. Each pair comes from a different project on this site.
+    pile: [
+      { from: 'Scanned receipt', to: 'Checked and logged' },
+      { from: 'Policy question', to: 'Answered, with its source' },
+      { from: 'Supplier invoice', to: 'In your spreadsheet' },
+      { from: 'Form replies', to: 'Sorted by tone' },
+      { from: 'Cover letter', to: 'Waiting for your OK', person: true },
+    ],
     selected: 'Selected projects',
     allProjects: 'See all projects',
   },
 
+  services: {
+    title: 'What I can do for your business',
+    items: {
+      documents: { name: 'Stop typing documents by hand', line: 'Invoices, receipts, forms and scans go in. Clean, checked data comes out in the format you already use. Your team only looks at what the tool isn’t sure about.' },
+      answers: { name: 'Get answers from your own files', line: 'Contracts, policies, manuals, regulations. Your team asks in plain words and gets a short answer that shows exactly where it came from.' },
+      workflows: { name: 'Hand over a whole task', line: 'Some work takes several steps: read, compare, write, check. I build AI that does the steps in order and stops for a person’s OK where it matters.' },
+      products: { name: 'Launch your own AI product', line: 'Have an idea, or an app that needs AI inside it? I build all of it, from the screens people use to the servers behind them.' },
+    },
+  },
+
+  process: {
+    title: 'How we would work together',
+    gets: 'You get',
+    steps: [
+      { name: 'Find what’s slow', text: 'We map how the work runs today, where time is lost, and what a good result looks like.', get: 'a written brief with the scope, the goals and how we measure success' },
+      { name: 'Agree on a plan', text: 'I plan the tool, where AI helps and how it connects to what you already use.', get: 'a plan to approve before anything is built' },
+      { name: 'Build in small parts', text: 'Working pieces arrive in short cycles, so you see progress early.', get: 'working software in regular releases' },
+      { name: 'Test on your real work', text: 'I run it on your real cases and compare it with where you started.', get: 'results you can check yourself' },
+    ],
+  },
+
+  faq: {
+    title: 'Questions clients ask',
+    items: [
+      { q: 'What does it cost?', a: 'It depends on the size of the job. The written brief sets out the scope and the price, and nothing is built until you approve it.' },
+      { q: 'What if the AI gets something wrong?', a: 'Sometimes it will, so I build for that. When the tool isn’t sure, it asks a person instead of guessing, and answers show their source so anyone can check them.' },
+      { q: 'Do I need to know anything about AI?', a: 'No. Show me how the work is done today and I’ll tell you plainly whether AI can help. If it can’t, I’ll say so.' },
+      { q: 'Does it work in Arabic?', a: 'Yes. I work in Arabic and English, and two of the projects here were built for Arabic documents.' },
+      { q: 'What happens after launch?', a: 'I keep an eye on the tool, fix problems as they show up, and adjust it as your work changes.' },
+    ],
+  },
+
   work: {
     title: 'Projects',
-    capsTitle: 'What I build',
     featuredTitle: 'Featured',
-    intro: 'AI products and web applications built for real use, spanning document reading, RAG, multi-agent workflows, and dependable backends.',
-    capabilities: {
-      ai: { name: 'Product AI features', line: 'Document reading and source-cited answers built directly into products.' },
-      agents: { name: 'Multi-agent workflows and evaluation', line: 'Focused AI agents measured and refined against clear test sets.' },
-      web: { name: 'Full-stack web apps', line: 'Backends, APIs, and user interfaces built cleanly for production.' },
-      systems: { name: 'System design', line: 'Reliable architecture with job queues, failure recovery, streaming, and tools shared across clients.' },
-    },
+    intro: 'Tools I’ve built for client work and on my own. Each page shows what was slow before, what I built, and what changed.',
     minorTitle: 'Smaller builds',
     minor: {
       form: 'Create a form through chat, then review replies with tone analysis and alerts for unusual answers.',
@@ -55,12 +89,13 @@ const en = {
     next: 'Next project',
     zoom: 'Enlarge image',
     close: 'Close',
+    ask: 'Have a similar task?',
   },
 
   projects: {
     'invoice-ocr': {
       title: 'Invoice OCR',
-      summary: 'Turns scanned supplier invoices into a checked VAT workbook.',
+      summary: 'Turns scanned supplier invoices into a checked tax spreadsheet.',
       problem: 'A tax firm typed scanned supplier invoices into a 15-column VAT sheet by hand, spending about 6 hours per batch.',
       rule: 'A value is printed on the invoice, or it stays empty.',
       flow: [
@@ -107,7 +142,7 @@ const en = {
     },
     'cv-tailor': {
       title: 'CV Tailor',
-      summary: 'A free remote MCP server that tailors CVs and cover letters from verified facts inside the AI you already use.',
+      summary: 'Writes a CV and cover letter for each job, using only facts the person has confirmed.',
       problem: 'AI chat tools write CVs that sound generic and machine-made, and often add skills, titles, or numbers the person never had. Recruiters spot this quickly, and those claims fall apart in the interview.',
       rule: 'Every line traces back to a fact the person confirmed.',
       flow: [
@@ -131,8 +166,8 @@ const en = {
   about: {
     title: 'About',
     bio: [
-      'I’m Bayan, an AI engineer building product AI features, RAG, and multi‑agent workflows that teams can test and trust in production.',
-      'I pair that work with full-stack web development and system design, covering APIs, interfaces, job queues, and failure recovery. I start with the business problem, communicate clearly, own the outcome, and ship on schedule.',
+      'I’m Bayan, an AI engineer working with clients remotely in Arabic and English. I start with the business problem, explain things in plain words, and ship on schedule.',
+      'For technical teams: I work on product AI features, RAG and multi‑agent workflows with evaluation, plus the full stack around them, including APIs, interfaces, job queues and failure recovery.',
     ],
     education: 'Education',
     degree: 'B.Sc. Software Development, Islamic University of Gaza',
@@ -142,7 +177,10 @@ const en = {
   },
 
   contact: {
-    line: 'Tell me about the role you’re hiring for or the project you have in mind.',
+    title: 'What is slowing your team down?',
+    line: 'Describe the task in a sentence or two. I’ll tell you plainly whether AI can fix it.',
+    subject: 'A task I’d like to hand over',
+    message: 'Hi Bayan, the task that takes my team the most time is: ',
     email: 'Email',
     whatsapp: 'WhatsApp',
     whatsappValue: 'Send a message',

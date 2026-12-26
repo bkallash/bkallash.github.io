@@ -32,13 +32,6 @@ export const featured = [
 
 export type Slug = (typeof featured)[number]['slug'];
 
-export const capabilities: { key: 'ai' | 'agents' | 'web' | 'systems'; projects: Slug[] }[] = [
-  { key: 'ai', projects: ['invoice-ocr', 'zakat-chat'] },
-  { key: 'agents', projects: ['cv-tailor'] },
-  { key: 'web', projects: ['cv-tailor', 'invoice-ocr'] },
-  { key: 'systems', projects: ['cv-tailor', 'invoice-ocr', 'zakat-chat'] },
-];
-
 export const minor = [
   {
     key: 'form',

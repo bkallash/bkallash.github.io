@@ -1,0 +1,101 @@
+---
+// Small line drawings, one per service. Parts appear in order (--s) as the drawing scrolls into view.
+interface Props {
+  name: 'documents' | 'answers' | 'workflows' | 'products';
+}
+const { name } = Astro.props;
+---
+
+<div class="art" aria-hidden="true">
+  <svg viewBox="0 0 320 150" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-full max-w-sm rtl:-scale-x-100">
+    {name === 'documents' && (
+      <>
+        <g opacity=".45" transform="rotate(-5 70 75)">
+          <path d="M28 14h66l18 18v104H28z" />
+          <path d="M94 14v18h18" />
+          <path d="M42 48h40M42 64h54M42 80h34M42 96h50M42 112h28" />
+        </g>
+        <path class="draw" style="--s:1" pathLength="1" d="M14 78h116" stroke-width="2" />
+        <path class="draw" style="--s:2" pathLength="1" d="M142 78h24m-7-6 7 6-7 6" opacity=".6" />
+        {[30, 54, 78, 102].map((y, i) => (
+          <g class="pop" style={`--s:${i + 3}`}>
+            <rect x="184" y={y} width="122" height="18" rx="4" opacity=".35" />
+            <path d={`M194 ${y + 9}h${[34, 26, 40, 30][i]}M${[258, 266, 254, 262][i]} ${y + 9}h20`} opacity=".85" />
+            <path class="upright" d={`m291 ${y + 9} 3 3 5-6`} />
+          </g>
+        ))}
+      </>
+    )}
+    {name === 'answers' && (
+      <>
+        <g class="pop" style="--s:0">
+          <path d="M44 16h112a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H58l-14 10V50a10 10 0 0 1-10-10V26a10 10 0 0 1 10-10z" opacity=".45" />
+          <path d="M52 33h72" opacity=".6" />
+        </g>
+        <g class="pop" style="--s:2">
+          <path d="M34 84h118M34 102h94" opacity=".85" />
+          <rect x="138" y="94" width="26" height="16" rx="5" fill="currentColor" stroke="none" />
+        </g>
+        <path class="draw" style="--s:4" pathLength="1" d="M164 102h22q12 0 12-12v-9q0-12 12-12h14" />
+        <g class="pop" style="--s:3">
+          <path d="M224 14h66v122h-66z" opacity=".45" />
+          <path d="M236 32h42M236 46h34M236 92h42M236 106h30M236 120h38" opacity=".35" />
+        </g>
+        <rect class="pop" style="--s:6" x="231" y="58" width="52" height="22" rx="4" fill="currentColor" fill-opacity=".16" />
+        <path class="pop" style="--s:6" d="M238 65h38M238 73h26" />
+      </>
+    )}
+    {name === 'workflows' && (
+      <>
+        <path d="M34 75h252" opacity=".25" />
+        <path class="draw" style="--s:1;--len:5" pathLength="1" d="M34 75h200" />
+        {[34, 101, 168].map((x, i) => (
+          <g class="pop" style={`--s:${i * 1.6 + 0.5}`}>
+            <circle cx={x} cy="75" r="17" fill="#0a0a0a" />
+            <path class="upright" d={`m${x - 6} 75 4 5 8-10`} />
+          </g>
+        ))}
+        <g class="pop flag" style="--s:5.5">
+          <circle cx="235" cy="75" r="17" fill="#0a0a0a" />
+          <circle cx="235" cy="70" r="4" />
+          <path d="M227 84q1-7 8-7t8 7" />
+        </g>
+        <circle class="pop" style="--s:7" cx="289" cy="75" r="7" fill="currentColor" />
+      </>
+    )}
+    {name === 'products' && (
+      <>
+        <rect x="50" y="12" width="220" height="126" rx="9" opacity=".45" />
+        <path d="M50 34h220" opacity=".45" />
+        <path d="M63 23h.01M73 23h.01M83 23h.01" stroke-width="4" opacity=".6" />
+        <path class="pop" style="--s:1" d="M66 52h32M66 68h24M66 84h28M66 100h20" opacity=".6" />
+        <path class="draw" style="--s:2" pathLength="1" d="M112 34v104" opacity=".35" />
+        <rect class="pop" style="--s:3" x="128" y="48" width="126" height="34" rx="5" fill="currentColor" fill-opacity=".1" />
+        <path class="draw upright" style="--s:4" pathLength="1" d="m138 74 22-10 20 5 24-13 22 6 18-9" />
+        <rect class="pop" style="--s:5" x="128" y="92" width="58" height="32" rx="5" opacity=".6" />
+        <rect class="pop" style="--s:6" x="196" y="92" width="58" height="32" rx="5" fill="currentColor" stroke="none" />
+      </>
+    )}
+  </svg>
+</div>
+
+<style>
+  .art { view-timeline-name: --art; }
+  /* The drawing mirrors in Arabic; ticks and the chart must not. */
+  :global([dir='rtl']) .upright { transform-box: fill-box; transform-origin: center; scale: -1 1; }
+  .flag { color: var(--color-flag); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .draw, .pop {
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --art;
+        animation-range: cover calc(12% + var(--s) * 3.5%) cover calc(24% + (var(--s) + var(--len, 0)) * 3.5%);
+      }
+      .draw { stroke-dasharray: 1; animation-name: trace; }
+      .pop { animation-name: pop; }
+    }
+  }
+  @keyframes trace { from { stroke-dashoffset: 1; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+</style>
