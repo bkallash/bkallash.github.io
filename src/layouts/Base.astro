@@ -31,7 +31,7 @@ const nav = [
     <meta property="og:description" content={description} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
     {image && <meta name="twitter:card" content="summary_large_image" />}
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#12142b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" hreflang="en" href={href('en', path)} />
     <link rel="alternate" hreflang="ar" href={href('ar', path)} />
@@ -39,13 +39,12 @@ const nav = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Vazirmatn:wght@300..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Gloock&family=Rakkas&family=Vazirmatn:wght@300..700&display=swap"
     />
     <ClientRouter />
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="skip">{t.ui.skip}</a>
-    <div class="backdrop" aria-hidden="true" transition:persist></div>
     <header class="bar z-10 text-[0.9375rem] sm:sticky sm:top-0">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:gap-x-8 sm:px-8">
         <a href={href(lang, '/')} class="me-auto leading-snug font-medium">{t.name} <span class="block text-sm font-normal text-muted sm:ms-2 sm:inline sm:text-[0.9375rem]">{t.role}</span></a>
@@ -68,7 +67,7 @@ const nav = [
           </ul>
         </nav>
         <a href={href(other, path)} hreflang={other} lang={other} class="text-muted transition-colors hover:text-fg">{t.ui.switchTo}</a>
-        <a href={href(lang, '/#contact')} class="btn-quiet py-1.5 px-4">{t.nav.contact}</a>
+        <a href={href(lang, '/#contact')} class="btn-quiet px-4 py-1.5 text-[0.9375rem]">{t.nav.contact}</a>
       </div>
     </header>
     <div class="mx-auto max-w-6xl px-5 sm:px-8">
@@ -78,15 +77,15 @@ const nav = [
           path !== '/' && (
             <section class="fade-rule flex flex-wrap items-center justify-between gap-6 py-14">
               <div>
-                <h2 class="heading">{path.startsWith('/work') ? t.caseStudy.ask : t.contact.title}</h2>
-                <p class="mt-1 max-w-[50ch] text-muted">{t.contact.line}</p>
+                <h2 class="display text-4xl">{path.startsWith('/work') ? t.caseStudy.ask : t.contact.title}</h2>
+                <p class="mt-2 max-w-[50ch] text-muted">{t.contact.line}</p>
               </div>
               <a href={href(lang, '/#contact')} class="btn text-base">{t.home.cta}</a>
             </section>
           )
         }
       </main>
-      <footer class="flex flex-wrap items-center justify-between gap-4 fade-rule py-8 text-sm text-muted">
+      <footer class:list={["flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted", path !== '/' && 'fade-rule']}>
         <span>{t.status}</span>
         <span>© {new Date().getFullYear()} {t.name}</span>
       </footer>
@@ -102,19 +101,5 @@ const nav = [
       if (img.complete) continue;
       img.addEventListener('load', () => img.animate({ opacity: [0, 1] }, { duration: 400, easing: 'ease-out' }), { once: true });
     }
-  });
-
-  // Contact links: once the scroll lands on the contact panel, its border glows once.
-  // Armed by the click (from any page) and spent on the first scroll end that leaves the panel in view.
-  let armedAt = 0;
-  document.addEventListener('click', (e) => {
-    if ((e.target as Element).closest?.('a[href$="#contact"]')) armedAt = Date.now();
-  });
-  addEventListener('scrollend', () => {
-    const panel = document.querySelector<HTMLElement>('#contact .panel');
-    if (!panel || Date.now() - armedAt > 3000 || panel.getBoundingClientRect().top > innerHeight) return;
-    armedAt = 0;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    panel.animate({ borderColor: ['#ffffff1f', '#ffffff80', '#ffffff1f'] }, { duration: 1400, easing: 'ease-out' });
   });
 </script>

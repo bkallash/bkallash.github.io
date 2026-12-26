@@ -24,11 +24,14 @@ A recent, substantial Project with its own **Case Study** page. Currently the In
 The system Bayan built for Itqan Consulting. It is not a Project itself. It contains two Projects, the Invoice extractor and the Regulation chat, and each of their Case Studies says it is part of Folio.
 
 **Service**:
-Something a Client can hire Bayan for. There are four, told as chapters of the home page story: RAG, agents, AI features and complete AI products, and testing them. The proper term is used, and always explained in plain words right where it appears.
+Something a Client can hire Bayan for. There are three, each with its own animal and paper colour: RAG systems (owl, knows your business), AI agents (octopus, gets things done) and AI features, including whole new apps (chameleon, fits your product). The plain promise comes first and the technical term sits under it.
 _Avoid_: capability, feature
 
 **Home page**:
-One continuing story that sells to a Client. It opens with their problem (AI sounds smart but knows nothing about their business), then each chapter solves one part of it while the same example conversation, a made-up online shop, changes on a pinned screen. After the story come Projects, what happens after they write, questions, a short introduction, and contact. It is never built around one Project or one metric: Projects appear as equal cards with a one-line summary, and their numbers and details live on their Case Study pages. Terms beyond agents and RAG stay in the short "What I build here" lines and on About.
+Sells to a Client at a glance: few words, one picture per idea. It is one story told by one hand-drawn line that runs through the page. The line starts as a parrot's chatter (the Client's problem: most AI just talks), becomes the owl, octopus and chameleon, and ends as a paper plane at the contact section. Projects, three short steps and four questions sit in between. It is never built around one Project or one metric: Projects appear as equal cards, and their numbers and details live on their Case Study pages.
+
+**Drawing**:
+One continuous line over cut-paper shapes, on dark navy. All of them live in `src/data/art.ts` as points, and `Art.astro` draws them. Each one has to explain its idea without its caption.
 
 **Case Study**:
 A short page for one Featured Project covering the problem, the approach, the stack, screenshots and results. It never includes code or a demo when the Client hasn't allowed one.

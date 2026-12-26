@@ -10,28 +10,34 @@ const { lang, slug } = Astro.props;
 const t = copy[lang];
 const project = featured.find((f) => f.slug === slug)!;
 const p = t.projects[slug];
+// Each project sits on the paper colour of the service it shows on the home page.
+const paper = { 'zakat-chat': 'bg-marigold', 'invoice-ocr': 'bg-tomato', 'cv-tailor': 'bg-leaf' }[slug];
 ---
 
 <a href={href(lang, `/work/${slug}`)} class="on-scroll group block">
-  <div data-shot={slug} class="overflow-hidden rounded-lg border border-line transition-colors duration-300 group-hover:border-white/30">
+  <div data-shot={slug} class:list={["mat overflow-hidden p-4 transition-transform duration-300 group-hover:-rotate-1", paper]}>
     <img
       src={`/img/${project.shots[0].replace('.mp4', '-poster')}.webp`}
       alt=""
       width="1600"
       height="1000"
       loading="lazy"
-      class="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+      class="aspect-[16/10] w-full object-cover"
     />
   </div>
   <p class="mt-4 text-sm text-muted">
     {'folio' in project ? t.caseStudy.folio : 'live' in project ? t.work.live : t.caseStudy.inDev}
   </p>
-  <h3 class="mt-1 text-lg font-medium">
+  <h3 class="display mt-1 text-2xl">
     {p.title}
     <span class="inline-block text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true">→</span>
   </h3>
   <p class="mt-1 text-muted">{p.summary}</p>
 </a>
+
+<style>
+  .mat { clip-path: polygon(0 2%, 99% 0, 100% 98%, 1.5% 100%); }
+</style>
 
 <script>
   // Home <-> /work: the same card image morphs into its new spot in the grid.

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
 import { copy, href, type Lang } from '../data/i18n';
 import { links, skills, type Slug } from '../data/shared';
 
@@ -15,13 +16,14 @@ const timelines: { title: string; items: Entry[] }[] = [
   { title: a.education, items: a.studies },
 ];
 const section = 'fade-rule grid gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_1.9fr]';
-const title = 'text-gradient text-3xl font-medium sm:text-4xl ltr:tracking-tight';
+const title = 'display text-4xl';
 const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6';
 ---
 
 <Base lang={lang} title={`${a.title} · ${t.name}`} description={a.intro[0]}>
-  <section class="pt-14 pb-20 sm:pt-24 sm:pb-28">
-    <h1 data-reveal class="text-gradient text-5xl font-medium sm:text-7xl ltr:tracking-tight">{a.headline}</h1>
+  <section class="grid items-center gap-10 pt-12 pb-20 lg:grid-cols-[1.6fr_1fr]">
+    <div>
+    <h1 data-reveal class="display text-6xl sm:text-8xl">{a.headline}</h1>
     <div class="mt-8 max-w-[58ch] space-y-5 text-pretty">
       {a.intro.map((p, i) => <p data-reveal style={`--i:${i + 1}`} class:list={[i === 0 ? 'text-xl sm:text-2xl' : 'text-lg text-muted']}>{p}</p>)}
     </div>
@@ -30,6 +32,8 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6';
         {t.ui.downloadCv} <span class="inline-block transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
       </a>
     </p>
+    </div>
+    <Art name="olive" now class="mx-auto max-w-[24rem]" />
   </section>
 
   {
@@ -42,14 +46,14 @@ const row = 'on-scroll grid gap-1 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6';
           <ol class="space-y-12">
             {items.map((item) => (
               <li class="on-scroll relative ps-8">
-                <span class="absolute -start-[4px] top-2.5 size-[9px] rounded-full bg-fg" aria-hidden="true" />
-                <h3 class="text-xl font-medium">{item.name}</h3>
+                <span class="absolute -start-[4px] top-2.5 size-[9px] rounded-full bg-marigold" aria-hidden="true" />
+                <h3 class="display text-2xl">{item.name}</h3>
                 <p class="mt-1 text-base text-muted">{[item.place, item.when].filter(Boolean).join(' · ')}</p>
                 <p class="mt-3 max-w-[62ch] text-pretty">{item.text}</p>
                 {item.projects && (
                   <p class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-base">
                     {item.projects.map((slug) => (
-                      <a href={href(lang, `/work/${slug}`)} class="underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
+                      <a href={href(lang, `/work/${slug}`)} class="link">
                         {t.projects[slug as Slug].title}
                       </a>
                     ))}

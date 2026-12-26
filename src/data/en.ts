@@ -17,63 +17,36 @@ const en = {
   home: {
     title: 'Bayan Kallash · AI engineer for agents, RAG and AI features',
     description: 'AI engineer. I build AI that knows your data, uses your tools and works inside your product: agents, RAG systems and AI features.',
-    headline: 'AI is impressive, until you ask it about your business.',
-    line: 'I’m Bayan, an AI engineer. I build AI that knows your data, uses your tools and works inside your product.',
-    cta: 'Tell me about your project',
-    see: 'See how it works',
-    selected: 'Here is how that looks in real projects',
+    headline: ['Most AI just talks.', 'Mine gets to work.'],
+    line: 'I’m Bayan, an AI engineer. I build AI that knows your business, does real tasks and fits your product.',
+    cta: 'Tell me what you need',
+    selected: 'Real projects',
     allProjects: 'See all projects',
-    who: 'Who you would work with',
-    whoLine: 'I’m Bayan. I design the system, build it and stay with it after launch, so you deal with one person from the first message to the finished product.',
-    whoMore: 'My experience, education and background',
+    one: 'You deal with one person the whole way: me.',
+    more: 'More about me',
   },
 
-  // The home page is one story. The hero is step 0; each chapter moves the example conversation one step further.
-  story: {
-    builds: 'What I build here',
-    chapters: [
-      { name: 'You have probably seen this before.', text: 'You try an AI tool and it writes beautifully. Then a real question comes in, about your rules, your orders, your customers, and it guesses. So the AI stays a demo and nothing in the business changes.' },
-      { name: 'First, it learns your business.', text: 'I connect the AI to your own documents and data. Now it looks things up before it answers and shows where the answer came from. Engineers call this RAG.', builds: 'RAG assistants, search across your documents, reading of scans and PDFs' },
-      { name: 'Then it gets to work.', text: 'An answer helps. A finished task helps more. AI agents plan the steps, use your tools and see the job through, alone or as a team. When a decision is yours to make, they stop and ask.', builds: 'AI agents, multi-agent systems, MCP servers and tool connections' },
-      { name: 'It moves into your product.', text: 'Your customers never have to open another tab. I build the AI into the app you already run, from the screens to the servers behind them. If there is no app yet, I build that too.', builds: 'AI chat, recommendations, writing feedback, complete web apps' },
-      { name: 'And it earns your trust before launch.', text: 'I test it on real questions from your business, find where it falls short and fix that before your customers see it. You launch something you have watched work.', builds: 'test sets, evaluation, system design that recovers from failures' },
+  // Shown under one animal each: owl, octopus, chameleon. The title and each name read as one sentence.
+  services: {
+    title: 'I build AI that…',
+    items: [
+      { name: 'knows your business.', text: 'It answers from your own documents and shows the source.', tag: 'RAG systems' },
+      { name: 'gets things done.', text: 'It plans the steps, uses your tools and asks you when it matters.', tag: 'AI agents' },
+      { name: 'fits your product.', text: 'Smart features inside your app or website, or a new app I build for you.', tag: 'AI features' },
     ],
-    // The example conversation on the pinned screen.
-    alt: 'Example from an online shop. A customer asks to return an order. A generic AI guesses, then a connected AI answers from the shop’s own policy, prepares the return, asks for approval, appears inside the shop’s app, and is tested on real questions.',
-    label: 'Example: an online shop',
-    field: 'Ask anything',
-    question: 'Can I still return my order?',
-    guess: 'Most shops accept returns within 30 days. It depends on the shop, so please check their policy.',
-    missing: [['Your return policy', 'never read it'], ['Your orders', 'can’t see them'], ['Your app', 'not connected']],
-    solved: 'read, source shown above',
-    answer: 'Yes. You can return it for free within 14 days of delivery.',
-    source: 'Return policy, section 3',
-    actions: ['Found the order', 'Delivered 6 days ago, so it qualifies', 'Return label is ready', 'Refund is waiting for your OK'],
-    app: 'Your app',
-    tests: 'Tested on real questions',
-    results: [['Return after 10 days', 'Correct'], ['Return after 20 days', 'Correct'], ['Damaged item', 'Wrong at first, now fixed'], ['Upset customer', 'Handed to a person']],
   },
 
   process: {
-    title: 'What happens after you write to me',
-    gets: 'You get',
-    steps: [
-      { name: 'We find the real problem', text: 'We look at what you want to build or fix, who will use it, and what a good result looks like.', get: 'a written brief with the scope, the goals and how we measure success' },
-      { name: 'I design the system', text: 'I work out where AI helps, what data and models it needs, and how it connects to what you have.', get: 'a design to approve before anything is built' },
-      { name: 'I build in small parts', text: 'Working pieces arrive in short cycles, so you see progress early.', get: 'working software in regular releases' },
-      { name: 'We test on real cases', text: 'I measure the AI against real examples from your work and improve what falls short.', get: 'results you can check yourself' },
-    ],
+    title: 'How it goes',
+    steps: ['You tell me the problem.', 'I send a plan and a price. Nothing starts until you approve.', 'I build it, and we test it on your real cases before launch.'],
   },
 
   faq: {
-    title: 'Questions clients ask',
+    title: 'Quick answers',
     items: [
-      { q: 'What are AI agents and RAG?', a: 'An agent is AI that can take steps, such as searching, using a tool or filling in a form, as well as reply. RAG means the AI looks things up in your own documents before it answers, so it can show where the answer came from.' },
-      { q: 'I already have an app. Can you add AI to it?', a: 'Yes. AI features usually connect to an existing app through an API, so you don’t need to rebuild it.' },
       { q: 'What does it cost?', a: 'It depends on the size of the job. The written brief sets out the scope and the price, and nothing is built until you approve it.' },
+      { q: 'I already have an app. Can you add AI to it?', a: 'Yes. AI features usually connect to an existing app through an API, so you don’t need to rebuild it.' },
       { q: 'What if the AI gets something wrong?', a: 'Sometimes it will, so I build for that. I test it on real examples before launch, have it ask a person when it isn’t sure, and show the source behind its answers.' },
-      { q: 'Do I need to know anything about AI?', a: 'No. Tell me what you want to achieve and I’ll tell you plainly whether AI is the right way to do it. If it isn’t, I’ll say so.' },
-      { q: 'Does it work in Arabic?', a: 'Yes. I work in Arabic and English, and two of the projects here were built for Arabic documents.' },
       { q: 'What happens after launch?', a: 'I keep an eye on the system, fix problems as they show up, and adjust it as your needs change.' },
     ],
   },
@@ -205,13 +178,12 @@ const en = {
   },
 
   contact: {
-    title: 'Let’s build the AI that knows your business.',
-    line: 'Tell me the idea or the problem in a sentence or two. I’ll tell you plainly whether AI is the right fit.',
+    title: 'What should we build?',
+    line: 'One or two sentences is enough. I’ll tell you plainly whether AI can help.',
     subject: 'An AI project',
     message: 'Hi Bayan, I have an AI project in mind: ',
     email: 'Email',
     whatsapp: 'WhatsApp',
-    whatsappValue: 'Send a message',
     linkedin: 'LinkedIn',
     github: 'GitHub',
     upwork: 'Upwork',

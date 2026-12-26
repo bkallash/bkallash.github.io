@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import StoryScreen from '../components/StoryScreen.astro';
 import { copy, href, type Lang } from '../data/i18n';
 import { links, type Slug } from '../data/shared';
 
@@ -10,83 +10,81 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = copy[lang];
+const h = t.home;
 const c = t.contact;
-const selected: Slug[] = ['cv-tailor', 'invoice-ocr', 'zakat-chat'];
+// One animal per service, and one project that shows it, in the same order and colour.
+const animals = [
+  { art: 'owl', color: 'text-marigold' },
+  { art: 'octopus', color: 'text-tomato' },
+  { art: 'chameleon', color: 'text-leaf' },
+] as const;
+const selected: Slug[] = ['zakat-chat', 'invoice-ocr', 'cv-tailor'];
 const mail = `mailto:${links.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(c.message)}`;
-const primary = [
-  { label: c.whatsapp, value: c.whatsappValue, href: `${links.whatsapp}?text=${encodeURIComponent(c.message)}` },
-  { label: c.email, value: links.email, href: mail, ltr: true },
-];
 const more = [
   { label: c.upwork, href: links.upwork },
   { label: c.linkedin, href: links.linkedin },
   { label: c.github, href: links.github },
 ];
-const title = 'text-gradient text-3xl font-medium text-balance sm:text-4xl ltr:tracking-tight';
+const title = 'display text-4xl text-balance sm:text-5xl';
 ---
 
-<Base lang={lang} title={t.home.title} description={t.home.description}>
-  <div class="story lg:grid lg:grid-cols-[1fr_1fr] lg:gap-x-16">
-    <section class="flex flex-col justify-center pt-14 pb-14 lg:min-h-[calc(100dvh-4.5rem)] lg:pt-0 lg:pb-16">
-      <div>
-        <h1 data-reveal style="--i:1" class="text-gradient text-[2.6rem] leading-[1.08] font-medium text-balance ltr:tracking-tight sm:ltr:text-6xl sm:rtl:text-5xl">{t.home.headline}</h1>
-        <p class="mt-7 max-w-[42ch] text-lg text-pretty sm:text-xl">
-          {t.home.line.split(' ').map((w, i) => <><span class="word" style={`--i:${i}`}>{w}</span>{' '}</>)}
-        </p>
-        <p data-reveal style="--i:9" class="mt-10 flex flex-wrap gap-3 text-base">
-          <a href="#contact" class="btn">{t.home.cta}</a>
-          <a href="#services" class="btn-quiet">{t.home.see}</a>
-        </p>
-      </div>
-    </section>
+<Base lang={lang} title={h.title} description={h.description}>
+  <section class="grid items-center gap-y-10 pt-10 pb-16 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1fr_1.15fr] lg:pt-0 lg:pb-10">
+    <div class="relative z-1">
+      <h1 class="display text-[clamp(2.9rem,12.5vw,5.25rem)] lg:text-[clamp(4rem,6.4vw,5.75rem)]">
+        <span data-reveal class="block text-balance">{h.headline[0]}</span>
+        <span data-reveal style="--i:12" class="block text-balance text-marigold">{h.headline[1]}</span>
+      </h1>
+      <p data-reveal style="--i:4" class="mt-6 max-w-[34ch] text-lg text-pretty sm:text-xl">{h.line}</p>
+      <p data-reveal style="--i:6" class="mt-8"><a href="#contact" class="btn inline-block">{h.cta}</a></p>
+    </div>
+    <Art name="parrot" now />
+  </section>
 
-    <div class="pin"><StoryScreen lang={lang} /></div>
-
-    <ol>
+  <section id="services" class="pt-16 pb-20 sm:pt-20">
+    <h2 class={title}>{t.services.title}</h2>
+    <ul class="mt-8 grid gap-y-16 lg:grid-cols-3">
       {
-        t.story.chapters.map((ch, i) => (
-          <li id={i === 1 ? 'services' : undefined} data-chapter class="flex min-h-[78svh] flex-col pt-10 max-lg:scroll-mt-80 lg:min-h-[92dvh] lg:justify-center lg:pt-0">
-            <div>
-              <h2 class={title}>{ch.name}</h2>
-              <p class="mt-5 max-w-[46ch] text-lg text-pretty">{ch.text}</p>
-              {'builds' in ch && <p class="mt-5 max-w-[46ch] text-base text-muted text-pretty">{t.story.builds}: {ch.builds}.</p>}
-              {i === t.story.chapters.length - 1 && <a href="#contact" class="btn mt-8 inline-block text-base">{t.home.cta}</a>}
+        t.services.items.map((s, i) => (
+          <li class="service">
+            <Art name={animals[i].art} at={i * 0.7} class="mx-auto max-w-[26rem] lg:max-w-none" />
+            <div class="mt-2">
+              <h3 class:list={['display text-4xl', animals[i].color]}>{s.name}</h3>
+              <p class="mt-2 max-w-[34ch] text-pretty lg:pe-10">{s.text}</p>
+              <p class="mt-2 text-base text-muted">{s.tag}</p>
             </div>
           </li>
         ))
       }
-    </ol>
-  </div>
+    </ul>
+  </section>
 
-  <section id="projects" class="fade-rule py-20 sm:py-24">
+  <section id="projects" class="py-20">
     <div class="flex flex-wrap items-baseline justify-between gap-4">
-      <h2 class={title}>{t.home.selected}</h2>
-      <a href={href(lang, '/work')} class="text-muted transition-colors hover:text-fg">
-        {t.home.allProjects} <span class="inline-block rtl:-scale-x-100" aria-hidden="true">→</span>
-      </a>
+      <h2 class={title}>{h.selected}</h2>
+      <a href={href(lang, '/work')} class="link">{h.allProjects}</a>
     </div>
     <div class="mt-10 grid gap-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
       {selected.map((slug) => <ProjectCard lang={lang} slug={slug} />)}
     </div>
   </section>
 
-  <section id="process" class="fade-rule py-20 sm:py-24">
+  <section id="process" class="py-20">
     <h2 class={title}>{t.process.title}</h2>
-    <ol class="steps mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+    <ol class="mt-10 grid gap-10 lg:grid-cols-3">
       {
         t.process.steps.map((s, i) => (
-          <li style={`--i:${i}`} class="relative pt-7 lg:pe-8">
-            <span class="track" aria-hidden="true" />
-            <h3 class="text-lg font-medium">{s.name}</h3>
-            <p class="mt-2 text-base text-muted text-pretty">{s.text}</p>
-            <p class="mt-4 text-base text-pretty"><span class="text-muted">{t.process.gets}</span> {s.get}</p>
+          <li class="on-scroll flex items-baseline gap-5">
+            <span class:list={['display text-6xl', animals[i].color]} aria-hidden="true">{i + 1}</span>
+            <p class="max-w-[28ch] text-lg text-pretty">{s}</p>
           </li>
         ))
       }
     </ol>
+    <p class="mt-12 text-lg">{h.one} <a href={href(lang, '/about')} class="link">{h.more}</a></p>
   </section>
 
-  <section id="faq" class="fade-rule grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1.6fr]">
+  <section id="faq" class="grid gap-8 py-20 lg:grid-cols-[1fr_1.6fr]">
     <h2 class={title}>{t.faq.title}</h2>
     <div class="divide-y divide-line border-y border-line">
       {
@@ -94,7 +92,7 @@ const title = 'text-gradient text-3xl font-medium text-balance sm:text-4xl ltr:t
           <details class="group">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
               {f.q}
-              <span class="text-2xl leading-none font-light text-muted transition-transform duration-300 group-open:rotate-45 group-hover:text-fg" aria-hidden="true">+</span>
+              <span class="text-3xl leading-none font-light text-marigold transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
             <p class="max-w-[60ch] pb-6 text-base text-muted text-pretty">{f.a}</p>
           </details>
@@ -103,157 +101,47 @@ const title = 'text-gradient text-3xl font-medium text-balance sm:text-4xl ltr:t
     </div>
   </section>
 
-  <section id="about" class="fade-rule grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1.6fr]">
-    <h2 class={title}>{t.home.who}</h2>
-    <div class="on-scroll">
-      <p class="max-w-[46ch] text-xl text-pretty sm:text-2xl">{t.home.whoLine}</p>
-      <a href={href(lang, '/about')} class="btn-quiet group mt-8 inline-block text-base">
-        {t.home.whoMore} <span class="inline-block transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true">→</span>
-      </a>
-    </div>
-  </section>
-
-  <section id="contact" class="fade-rule py-20 sm:py-24">
-    <div class="panel on-scroll relative isolate overflow-hidden rounded-2xl border border-line px-6 py-12 sm:px-12 sm:py-20">
-      <div class="halo" aria-hidden="true"></div>
-      <h2 class="text-gradient max-w-[18ch] text-4xl font-medium text-balance sm:text-6xl ltr:tracking-tight">{c.title}</h2>
-      <p class="mt-4 max-w-[44ch] text-lg text-muted text-pretty">{c.line}</p>
-      <ul class="mt-10 grid gap-3 sm:grid-cols-2">
-        {
-          primary.map((l) => (
-            <li>
-              <a
-                href={l.href}
-                target={l.href.startsWith('http') ? '_blank' : undefined}
-                rel="noopener"
-                class="group flex items-center justify-between gap-4 rounded-xl border border-line bg-black/60 px-5 py-5 transition duration-200 hover:border-white/35 hover:bg-white/[.06] active:scale-[.98]"
-              >
-                <span class="min-w-0">
-                  <span class="block text-sm text-muted">{l.label}</span>
-                  <span class="block truncate" dir={l.ltr ? 'ltr' : undefined}>{l.value}</span>
-                </span>
-                <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition duration-200 group-hover:border-white/40 group-hover:text-fg group-hover:-translate-y-0.5 rtl:-scale-x-100 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <ul class="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-base">
-        {
-          more.map((l) => (
-            <li>
-              <a href={l.href} target="_blank" rel="noopener" class="text-muted transition-colors hover:text-fg">
-                {l.label} <span class="inline-block rtl:-scale-x-100" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))
-        }
+  <section id="contact" class="paper relative isolate mt-10 grid items-center gap-x-10 gap-y-8 pt-24 pb-20 sm:pt-32 sm:pb-28 lg:grid-cols-[1fr_1.1fr]">
+    <Art name="plane" class="max-w-[30rem] lg:max-w-none" />
+    <div>
+      <h2 class="display text-5xl text-balance sm:text-7xl">{c.title}</h2>
+      <p class="mt-4 max-w-[36ch] text-lg text-pretty">{c.line}</p>
+      <p class="mt-8 flex flex-wrap gap-3">
+        <a href={`${links.whatsapp}?text=${encodeURIComponent(c.message)}`} target="_blank" rel="noopener" class="btn">{c.whatsapp}</a>
+        <a href={mail} class="btn-quiet" dir="ltr">{links.email}</a>
+      </p>
+      <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-base">
+        {more.map((l) => <li><a href={l.href} target="_blank" rel="noopener" class="link">{l.label}</a></li>)}
       </ul>
     </div>
   </section>
 </Base>
 
 <style>
-  /* The example stays on screen while the chapters scroll: beside them on wide screens, above them on phones. */
-  .pin { max-width: 34rem; margin-inline: auto; }
-  @media (min-height: 38rem) {
-    .pin { position: sticky; top: 0; z-index: 5; }
-    @media (max-width: 63.99rem) {
-      .pin { max-width: none; margin-inline: -1.25rem; padding: .75rem 1.25rem 1.5rem; background: linear-gradient(#000 calc(100% - 1.5rem), transparent); }
-    }
-  }
+  /* Side by side, the ground line runs through all three animals. Stacked, each one gets its own from edge to edge. */
   @media (min-width: 64rem) {
-    .pin { grid-area: 1 / 2 / span 2; align-self: start; width: 100%; top: max(5.5rem, calc(50dvh - 12.5rem)); }
+    .service:not(:first-child) :global(.before), .service:not(:last-child) :global(.after) { display: none; }
   }
 
-  /* Process: one line that lights up step by step as the section scrolls in. */
-  .steps { view-timeline-name: --steps; }
-  .track { position: absolute; inset-inline: 0; top: 0; height: 1px; background: var(--color-line); }
-  .track::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #fff, #ffffff80); transform-origin: left; }
-  :global([dir='rtl']) .track::before { background: linear-gradient(270deg, #fff, #ffffff80); transform-origin: right; }
-  .track::after { content: ''; position: absolute; inset-inline-start: 0; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-fg); }
+  /* A sheet of coloured paper, cut by hand, from one edge of the window to the other. */
+  .paper { --ink: var(--color-bg); color: var(--color-bg); }
+  .paper::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    background: var(--color-marigold);
+    clip-path: polygon(0 4rem, 38% 2.2rem, 71% 3.1rem, 100% .4rem, 100% calc(100% - 1.4rem), 55% calc(100% - .2rem), 0 calc(100% - 1.8rem));
+  }
+  .paper .btn { background: var(--color-bg); color: var(--color-cream); }
+  .paper .btn-quiet { border-color: var(--color-bg); }
+  .paper :global(:focus-visible) { outline-color: var(--color-bg); }
 
   @media (prefers-reduced-motion: no-preference) {
     details::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.2, .7, .2, 1), content-visibility .35s allow-discrete; }
     details[open]::details-content { height: auto; }
     details { interpolate-size: allow-keywords; }
-    @supports (animation-timeline: view()) {
-      .track::before {
-        animation-name: draw;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --steps;
-        animation-range: cover calc(18% + var(--i) * 8%) cover calc(26% + var(--i) * 8%);
-      }
-    }
-  }
-
-  /* Panel: a faint vertical wash, and a lit top edge that fades out toward both corners. */
-  .panel { background: linear-gradient(180deg, #ffffff0a, #ffffff03 60%); }
-  .panel::before {
-    content: '';
-    position: absolute;
-    inset-inline: 15%;
-    top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #ffffffcc, transparent);
-  }
-
-  /*
-    Halo: a circle of light centered on the panel's top edge. The panel clips its upper half,
-    so it shows as a half circle. It fades in as the panel scrolls into view, then stays still.
-  */
-  .panel { view-timeline-name: --contact; }
-  .halo {
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    left: 50%;
-    width: min(46rem, 130%);
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: radial-gradient(circle closest-side, #ffffff30, #ffffff12 40%, #ffffff05 70%, transparent);
-    pointer-events: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .halo {
-        animation-name: appear;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --contact;
-        animation-range: entry 10% cover 45%;
-      }
-    }
-  }
-  /* Spotlight: the panel's border lights up around the cursor (position set by the script below). */
-  .panel::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: radial-gradient(18rem circle at var(--x, 50%) var(--y, 0), #ffffff73, transparent 70%);
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    opacity: 0;
-    transition: opacity .4s;
-    pointer-events: none;
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .panel:hover::after { opacity: 1; }
-  }
-  @keyframes appear {
-    from { opacity: 0; }
   }
 </style>
-
-<script>
-  document.addEventListener('pointermove', (e) => {
-    const panel = (e.target as Element).closest?.<HTMLElement>('.panel');
-    if (!panel) return;
-    const r = panel.getBoundingClientRect();
-    panel.style.setProperty('--x', `${e.clientX - r.left}px`);
-    panel.style.setProperty('--y', `${e.clientY - r.top}px`);
-  });
-</script>
