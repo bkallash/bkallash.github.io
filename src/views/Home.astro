@@ -5,7 +5,8 @@ import ProjectCard from '../components/ProjectCard.astro';
 import ServiceArt from '../components/ServiceArt.astro';
 import Threads from '../components/Threads.astro';
 import { copy, href, type Lang } from '../data/i18n';
-import { links, skills, type Slug } from '../data/shared';
+import { icons } from '../data/icons';
+import { links, tools, type Slug } from '../data/shared';
 
 interface Props {
   lang: Lang;
@@ -20,6 +21,9 @@ const threads = [
   { art: 'agents', color: 'tomato', project: 'invoice-ocr' },
   { art: 'product', color: 'leaf', project: 'cv-tailor' },
 ] as const satisfies { art: string; color: string; project: Slug }[];
+const sheet = t.why.sheet;
+// The version from which each case on the example sheet passes.
+const passesFrom = [1, 2, 3, 2, 3];
 const mail = `mailto:${links.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(c.message)}`;
 const more = [
   { label: c.upwork, href: links.upwork },
@@ -64,16 +68,22 @@ const words = h.headline.split(' ');
 
     <section id="services" class="pt-28 pb-20 max-lg:ps-9 sm:pb-24 lg:pt-16">
       <h2 class={title}>{t.services.title}</h2>
-      <ul class="mt-10 grid gap-10 lg:mt-36 lg:grid-cols-3 lg:gap-6">
+      <ul class="services mt-12 lg:mt-34">
         {
           t.services.items.map((s, i) => (
             <li data-thread={i} class="service on-scroll" style={`--c:var(--color-${threads[i].color});--n:${i}`}>
               <span class="node" data-node aria-hidden="true" />
-              <ServiceArt name={threads[i].art} />
-              <h3 class="display mt-7 text-[1.75rem] text-balance">{s.name}</h3>
-              <p class="mt-3 text-base text-muted text-pretty">{s.text}</p>
-              <p class="mt-auto pt-6 text-base">{s.tag}</p>
-              <p class="text-base"><a href={href(lang, `/work/${threads[i].project}`)} class="link">{t.services.proof} {t.projects[threads[i].project].title}</a></p>
+              <div class="picture"><ServiceArt name={threads[i].art} /></div>
+              <p class="quote text-base text-muted text-balance"><q>{s.problem}</q></p>
+              <h3 class="display mt-3 text-[1.75rem] text-balance">{s.name}</h3>
+              <p class="mt-3 text-base text-pretty">{s.text}</p>
+              <ul class="tags mt-5 mb-6 flex flex-wrap gap-2">{s.tags.map((x) => <li class="rounded border border-line px-2 py-0.5 text-sm text-muted">{x}</li>)}</ul>
+              <p class="proof mt-auto border-t border-line pt-4 text-base">
+                <a href={href(lang, `/work/${threads[i].project}`)}>
+                  {t.services.proof} {t.projects[threads[i].project].title}
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </p>
             </li>
           ))
         }
@@ -91,28 +101,86 @@ const words = h.headline.split(' ');
     </div>
   </section>
 
-  <section id="why" class={split}>
-    <div>
+  <section id="why" class="fade-rule grid items-center gap-x-16 gap-y-12 py-20 sm:py-24 lg:grid-cols-[1fr_1.12fr]">
+    <div class="min-w-0">
       <h2 class={title}>{t.why.title}</h2>
-      <p class="on-scroll mt-6"><a href={href(lang, '/about')} class="link">{h.more}</a></p>
+      <p class="on-scroll mt-5 max-w-[44ch] text-lg text-pretty sm:text-xl">{t.why.line}</p>
+      <ol class="mt-10 grid gap-7">
+        {
+          t.why.items.map((w, i) => (
+            <li class="on-scroll grid grid-cols-[2.25rem_1fr]">
+              <span class="display text-2xl text-marigold" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="display text-2xl text-balance">{w.name}</h3>
+                <p class="mt-1.5 max-w-[46ch] text-base text-muted text-pretty">{w.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="on-scroll mt-9 ps-9"><a href={href(lang, '/about')} class="link">{h.more}</a></p>
     </div>
-    <ul class="divide-y divide-line border-y border-line">
+
+    <div class="sheet min-w-0">
+      <table>
+        <caption>{sheet.title}</caption>
+        <thead>
+          <tr><td></td>{[1, 2, 3].map((v) => <th scope="col">{sheet.version} {v}</th>)}</tr>
+        </thead>
+        <tbody>
+          {
+            sheet.cases.map((name, row) => (
+              <tr>
+                <th scope="row">{name}</th>
+                {[1, 2, 3].map((v) => {
+                  const ok = v >= passesFrom[row];
+                  return (
+                    <td>
+                      <svg class:list={['mark', { ok }]} style={`--s:${v * 5 + row}`} viewBox="0 0 24 24" role="img" aria-label={ok ? sheet.passed : sheet.failed}>
+                        <circle cx="12" cy="12" r="11" />
+                        <path d={ok ? 'm7 12.5 3.5 3.5 6.5-7.5' : 'm8.5 8.5 7 7m0-7-7 7'} />
+                      </svg>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">{sheet.worth}</th>{sheet.verdicts.map((v, i) => <td><span class="verdict" style={`--s:${(i + 1) * 5 + 5}`}>{v}</span></td>)}</tr>
+        </tfoot>
+      </table>
+      <p class="value">
+        <strong>{sheet.value}</strong>
+        <span>{sheet.terms[0]}</span>
+        <span>− {sheet.terms[1]}</span>
+        <span>− {sheet.terms[2]}</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="tools" class={split}>
+    <div>
+      <h2 class={title}>{t.tools.title}</h2>
+      <p class="on-scroll mt-5 max-w-[30ch] text-pretty text-muted">{t.tools.line}</p>
+    </div>
+    <div class="grid gap-10">
       {
-        t.why.items.map((w) => (
-          <li class="on-scroll grid gap-x-8 gap-y-2 py-7 sm:grid-cols-[1fr_1.5fr]">
-            <h3 class="display text-2xl text-balance">{w.name}</h3>
-            <p class="text-muted text-pretty">{w.text}</p>
-          </li>
+        tools.map((g, i) => (
+          <div class="kit" style={`--c:var(--color-${g.color})`}>
+            <h3 class="text-base text-muted">{t.tools.groups[i]}</h3>
+            <ul class="mt-4 grid grid-cols-3 gap-y-6 sm:grid-cols-6">
+              {g.names.map((name, n) => (
+                <li class="tool" style={`--s:${n}`}>
+                  <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg></span>
+                  <span dir="ltr">{name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))
       }
-    </ul>
-    <div class="min-w-0 lg:col-span-2">
-      <h3 class="text-base text-muted">{t.why.skills}</h3>
-      <div class="strip mt-4" dir="ltr">
-        <ul class="display flex flex-wrap gap-x-8 gap-y-2 text-2xl leading-tight! lg:gap-x-10 lg:text-3xl">
-          {skills.built.map((s) => <li>{s}</li>)}
-        </ul>
-      </div>
     </div>
   </section>
 
@@ -148,24 +216,18 @@ const words = h.headline.split(' ');
     </div>
   </section>
 
-  <section id="contact" class="pt-4 pb-20 sm:pb-28">
-    <div class="paper overflow-hidden rounded-2xl px-6 pt-10 pb-12 sm:px-14 sm:pt-14 sm:pb-16">
-      <Art name="thread" class="-mx-6 w-[calc(100%+3rem)]! max-w-none sm:-mx-14 sm:w-[calc(100%+7rem)]!" />
-      <div class="mt-8 grid items-end gap-x-12 gap-y-8 lg:grid-cols-[1.35fr_1fr]">
-        <div>
-          <h2 class="display text-4xl text-balance sm:text-6xl">{c.title}</h2>
-          <p class="mt-5 max-w-[42ch] text-lg text-pretty">{c.line}</p>
-        </div>
-        <div>
-          <p class="flex flex-wrap gap-3">
-            <a href={`${links.whatsapp}?text=${encodeURIComponent(c.message)}`} target="_blank" rel="noopener" class="btn">{c.whatsapp}</a>
-            <a href={mail} class="btn-quiet" dir="ltr">{links.email}</a>
-          </p>
-          <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-base">
-            {more.map((l) => <li><a href={l.href} target="_blank" rel="noopener" class="link">{l.label}</a></li>)}
-          </ul>
-        </div>
-      </div>
+  <section id="contact" class="paper relative isolate mt-10 grid items-center gap-x-10 gap-y-8 pt-24 pb-20 sm:pt-32 sm:pb-28 lg:grid-cols-[1fr_1.1fr]">
+    <Art name="plane" class="max-w-[30rem] lg:max-w-none" />
+    <div>
+      <h2 class="display text-[clamp(2.25rem,11.5vw,3rem)] text-balance sm:text-7xl lg:text-6xl xl:text-7xl">{c.title}</h2>
+      <p class="mt-4 max-w-[36ch] text-lg text-pretty">{c.line}</p>
+      <p class="mt-8 flex flex-wrap gap-3">
+        <a href={`${links.whatsapp}?text=${encodeURIComponent(c.message)}`} target="_blank" rel="noopener" class="btn">{c.whatsapp}</a>
+        <a href={mail} class="btn-quiet" dir="ltr">{links.email}</a>
+      </p>
+      <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-base">
+        {more.map((l) => <li><a href={l.href} target="_blank" rel="noopener" class="link">{l.label}</a></li>)}
+      </ul>
     </div>
   </section>
 </Base>
@@ -197,13 +259,80 @@ const words = h.headline.split(' ');
     [data-tangle] { position: absolute; inset-inline-end: 0; top: 34%; width: 25rem; height: 52%; }
   }
 
-  .service { position: relative; display: flex; flex-direction: column; padding: 1.5rem 1.5rem 1.75rem; border: 1px solid var(--color-line); border-radius: 14px; background: #181b38; transition: border-color .3s; }
-  .service:hover { border-color: var(--c); }
+  .services { display: grid; gap: 2rem 1.5rem; }
+  .service { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 0 1.5rem 1.25rem; border: 1px solid var(--color-line); border-radius: 14px; background: #181b38; transition: border-color .3s; }
+  .service:is(:hover, :focus-within) { border-color: var(--c); }
+  /* The card lights up once its thread is there. */
+  .service::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: radial-gradient(26rem 15rem at 50% 0, color-mix(in srgb, var(--c) 16%, transparent), transparent); opacity: 0; transition: opacity 1s; }
+  .service:has([data-lit])::before { opacity: 1; }
+  .service q { quotes: '“' '”'; }
+  :global([dir='rtl']) .service q { quotes: '«' '»'; }
+  .service .picture { max-width: 21rem; margin: 1rem auto 1.5rem; width: 100%; }
+  .service .tags li:first-child { border-color: color-mix(in srgb, var(--c) 60%, transparent); color: var(--color-fg); }
+  /* The whole card is the link. */
+  .service a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .service a:focus-visible { outline: none; }
+  .service a:focus-visible::after { outline: 1.5px solid var(--color-fg); outline-offset: 3px; }
+  .arrow { display: inline-block; margin-inline-start: .3rem; color: var(--c); transition: translate .2s; }
+  :global([dir='rtl']) .arrow { scale: -1 1; }
+  .service:hover .arrow { translate: 3px; }
+  :global([dir='rtl']) .service:hover .arrow { translate: -3px; }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .service { display: grid; grid-template-columns: 17rem 1fr; column-gap: 2rem; padding-top: 1.5rem; }
+    .service .picture { grid-row: 1 / 7; align-self: center; margin: 0; }
+    .service > :not(.picture, .node) { grid-column: 2; }
+  }
+  /* Side by side, the cards share their rows, so quotes, names, texts, tags and links line up. */
+  @media (min-width: 64rem) {
+    .services { grid-template: repeat(6, auto) / repeat(3, 1fr); row-gap: 0; }
+    .service { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; }
+    .service .picture { margin-top: 0; }
+    .service .tags { align-content: start; }
+    .service .quote { max-width: 14.5rem; }
+    .service h3 { max-width: 13.5rem; }
+  }
+
   /* Where a thread arrives: it fills once the thread is there. */
   .node { position: absolute; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid var(--c); background: var(--color-bg); transition: background-color .4s, box-shadow .6s; }
   .node[data-lit] { background: var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent); }
   @media (min-width: 64rem) { .node { top: -7px; inset-inline-start: calc(50% - 6.5px); } }
-  @media (max-width: 63.99rem) { .node { top: 2.5rem; inset-inline-start: calc(-2.5rem + var(--n) * .7rem); } }
+  @media (max-width: 63.99rem) { .node { top: 2.5rem; inset-inline-start: -7px; } }
+
+  /* The test sheet: each version is marked against the same cases, one column after another. */
+  .sheet { padding: 1.25rem 1.5rem 1.5rem; border: 1px solid var(--color-line); border-radius: 14px; background: #181b38; font-size: 1rem; line-height: 1.4; view-timeline-name: --sheet; }
+  .sheet table { width: 100%; border-collapse: collapse; }
+  .sheet caption { padding-bottom: .75rem; text-align: start; color: var(--color-muted); }
+  .sheet :is(th, td) { padding: .8rem .25rem; font-weight: 400; text-align: center; }
+  .sheet th[scope='row'] { padding-inline-start: 0; text-align: start; text-wrap: balance; }
+  .sheet thead th { width: 19%; padding-block: .5rem; font-size: .9375rem; color: var(--color-muted); }
+  .sheet tbody tr { border-top: 1px solid var(--color-line); }
+  .sheet tfoot tr { border-top: 1px solid var(--color-fg); }
+  .sheet tfoot :is(th, td) { padding-top: 1rem; font-weight: 600; }
+  .mark { display: block; width: 1.5rem; margin: auto; fill: none; stroke: var(--color-tomato); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mark circle { stroke-width: 1.5; stroke: color-mix(in srgb, var(--color-tomato) 45%, transparent); }
+  .mark.ok { stroke: var(--color-bg); }
+  .mark.ok circle { fill: var(--color-leaf); stroke: none; }
+  .verdict { display: inline-block; white-space: nowrap; }
+  .sheet td:last-child .verdict { padding: .15rem .8rem; border-radius: 6px; background: var(--color-marigold); color: var(--color-bg); }
+  @media (max-width: 39.99rem) {
+    .sheet { padding-inline: 1rem; font-size: .9375rem; }
+    .sheet thead th { font-size: .8125rem; white-space: nowrap; }
+    .sheet td:last-child .verdict { padding-inline: .5rem; }
+  }
+  @media (max-width: 22.49rem) { .sheet thead th { white-space: normal; } }
+  .value { display: flex; flex-wrap: wrap; gap: .1rem .5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-line); font-size: .9375rem; color: var(--color-muted); }
+  .value strong { width: 100%; font-weight: 600; color: var(--color-fg); }
+
+  /* Tools: tiles on one line, which runs from tile to tile as they scroll in. */
+  .kit { view-timeline-name: --kit; }
+  .tool { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; font-size: .9375rem; line-height: 1.3; }
+  .tile { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border: 1px solid var(--color-line); border-radius: 14px; background: #181b38; transition: border-color .25s, color .25s, translate .25s; }
+  .tile svg { width: 1.75rem; fill: currentColor; }
+  .tool:hover .tile { border-color: var(--c); color: var(--c); translate: 0 -3px; }
+  .tool::before { content: ''; position: absolute; top: calc(1.875rem - 1px); inset-inline: calc(-100% + 3.75rem) 100%; height: 2px; background: var(--c); transform-origin: left; }
+  :global([dir='rtl']) .tool::before { transform-origin: right; }
+  @media (max-width: 39.99rem) { .tool:nth-child(3n + 1)::before { display: none; } }
+  .tool:first-child::before { display: none; }
 
   /* Process: one line that lights up step by step as the section scrolls in. */
   .steps { view-timeline-name: --steps; }
@@ -212,9 +341,18 @@ const words = h.headline.split(' ');
   :global([dir='rtl']) .track::before { transform-origin: right; }
   .track::after { content: ''; position: absolute; inset-inline-start: 0; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-marigold); box-shadow: 0 0 0 5px var(--color-bg); }
 
-  .paper { --ink: var(--color-bg); background: var(--color-marigold); color: var(--color-bg); }
-  .paper :global(.ink) { stroke-width: 7; }
-  @media (min-width: 40rem) { .paper :global(.ink) { stroke-width: 3; } }
+  /* A sheet of coloured paper, cut by hand, from one edge of the window to the other. */
+  .paper { --ink: var(--color-bg); color: var(--color-bg); }
+  .paper::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    background: var(--color-marigold);
+    clip-path: polygon(0 4rem, 38% 2.2rem, 71% 3.1rem, 100% .4rem, 100% calc(100% - 1.4rem), 55% calc(100% - .2rem), 0 calc(100% - 1.8rem));
+  }
   .paper .btn { background: var(--color-bg); color: var(--color-cream); }
   .paper .btn:hover { background: #262a52; }
   .paper .btn-quiet { border-color: var(--color-bg); }
@@ -237,22 +375,22 @@ const words = h.headline.split(' ');
         animation-timeline: --steps;
         animation-range: cover calc(18% + var(--i) * 8%) cover calc(26% + var(--i) * 8%);
       }
-    }
-  }
-  /* Skills pass by on one row as the page scrolls. On small screens, and without scroll timelines, they wrap instead. */
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .strip { container-type: inline-size; overflow: hidden; view-timeline-name: --strip; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-      .strip ul {
-        width: max-content;
-        flex-wrap: nowrap;
-        animation-name: pass;
-        animation-timing-function: linear;
+      .mark, .verdict {
+        animation-name: pop;
+        animation-timing-function: ease-out;
         animation-fill-mode: both;
-        animation-timeline: --strip;
-        animation-range: cover 10% cover 90%;
+        animation-timeline: --sheet;
+        animation-range: cover calc(12% + var(--s) * 1.6%) cover calc(17% + var(--s) * 1.6%);
       }
+      .tile, .tool::before {
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --kit;
+        animation-range: cover calc(8% + var(--s) * 4%) cover calc(16% + var(--s) * 4%);
+      }
+      .tile { animation-name: pop; }
+      .tool::before { animation-name: draw; }
     }
   }
-  @keyframes pass { from { transform: translateX(6cqw); } to { transform: translateX(calc(94cqw - 100%)); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } }
 </style>

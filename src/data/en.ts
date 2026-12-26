@@ -23,7 +23,7 @@ const en = {
     line: 'I’m Bayan, an AI engineer. I design and build agents, RAG systems and AI features that fit the way your business works.',
     cta: 'Tell me your problem',
     see: 'See my projects',
-    open: 'Taking on new projects',
+    open: 'Taking on new projects, in Arabic and English',
     problems: 'Common problems',
     selected: 'Problems already solved',
     allProjects: 'See all projects',
@@ -35,20 +35,38 @@ const en = {
     title: 'What I can fix for you',
     proof: 'See it in',
     items: [
-      { problem: 'The answer is somewhere in our files.', name: 'AI that knows your business', text: 'Ask in plain words and get the answer from your own documents, with the source next to it.', tag: 'RAG systems' },
-      { problem: 'Our chatbot talks, but it can’t do anything.', name: 'AI that finishes the task', text: 'It works through the steps, checks the result and asks a person when it isn’t sure.', tag: 'Agentic systems' },
-      { problem: 'We want AI in our product. Where do we start?', name: 'AI inside your product', text: 'I design the feature and build it into your app or website, or build you a new app around it.', tag: 'AI features and apps' },
+      { problem: 'The answer is somewhere in our files.', name: 'AI that knows your business', text: 'Ask in plain words. It answers from your own documents and shows the source.', tags: ['RAG systems', 'Document search', 'Answers with sources'] },
+      { problem: 'Our chatbot talks, but it can’t do anything.', name: 'AI that finishes the task', text: 'It follows the steps, uses your tools and asks a person when unsure.', tags: ['AI agents', 'Agents that work together', 'Automations'] },
+      { problem: 'We want AI in our product. Where do we start?', name: 'AI inside your product', text: 'I design the feature and build it into your app, or build you a new app around it.', tags: ['AI features', 'Chat assistants', 'New apps from scratch'] },
     ],
   },
 
   why: {
     title: 'Why work with me',
+    line: 'I build AI the way a scientist runs an experiment: start with a question, test it, and let the results decide.',
     items: [
-      { name: 'You can check the answers', text: 'My systems show where an answer came from, and leave a gap when they don’t know.' },
-      { name: 'One person builds all of it', text: 'I do the AI and everything around it: the backend, the database and the screens. You always talk to the person doing the work.' },
-      { name: 'Arabic and English', text: 'I work in both languages, and I’ve built AI that reads and answers in Arabic.' },
+      { name: 'Is it worth building?', text: 'Before I build, I estimate the feature’s expected value. If it won’t pay off, I’ll tell you.' },
+      { name: 'One idea at a time', text: 'I start simple, test each change and keep only what makes the results better.' },
+      { name: 'Proof on your real cases', text: 'We turn examples from your work into a test. Every version takes it, and you see the results before launch.' },
     ],
-    skills: 'What I build with',
+    // An invented example. It shows the method, not a result.
+    sheet: {
+      title: 'Example test sheet',
+      cases: ['Everyday question', 'Question with typos', 'Answer isn’t in the files', 'Two files disagree', 'Needs a person to decide'],
+      version: 'Version',
+      passed: 'Passed',
+      failed: 'Failed',
+      worth: 'Worth launching?',
+      verdicts: ['No', 'Not yet', 'Yes'],
+      value: 'Expected value',
+      terms: ['What it earns or saves', 'cost to run it', 'cost of its mistakes'],
+    },
+  },
+
+  tools: {
+    title: 'Tools I use',
+    line: 'I build the AI and the software around it, so you deal with one person.',
+    groups: ['For the AI', 'For the software around it'],
   },
 
   process: {

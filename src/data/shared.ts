@@ -1,3 +1,5 @@
+import type { icons } from './icons';
+
 // Facts that don't change between languages: links, slugs, images, stacks.
 
 export const links = {
@@ -49,3 +51,9 @@ export const skills = {
   built: ['Python', 'FastAPI', 'Laravel', 'React / TypeScript', 'PostgreSQL', 'Redis', 'Docker', 'Gemini', 'OpenRouter', 'MCP', 'OCR / vision LLMs', 'RAG', 'Multi-agent', 'Evals'],
   also: ['Claude & OpenAI APIs', 'LangGraph', 'pgvector', 'vLLM / Ollama', 'Hugging Face'],
 };
+
+// The home page's tool tiles, in two groups: for the AI, and for the software around it.
+export const tools: { color: string; names: (keyof typeof icons)[] }[] = [
+  { color: 'marigold', names: ['Gemini', 'Claude', 'OpenRouter', 'MCP', 'LangGraph', 'Hugging Face'] },
+  { color: 'leaf', names: ['Python', 'FastAPI', 'Laravel', 'React', 'PostgreSQL', 'Docker'] },
+];

@@ -44,8 +44,9 @@
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const nodes = [...root.querySelectorAll<HTMLElement>('[data-node]')];
 
-    let w = 0, h = 0, fan: V = [0, 0], cx = 0, cy = 0, rx = 0, ry = 0, ey = 0, trunk = 0;
-    let pins: V[] = [], ends: V[] = [];
+    let w = 0, h = 0, fan: V = [0, 0], cx = 0, cy = 0, rx = 0, ry = 0, ey = 0, trunk = 0, stacked = false, inward = 1;
+    // Where each thread ends, and the x it comes down at.
+    let pins: V[] = [], ends: V[] = [], cols: number[] = [];
     const measure = () => {
       // Offsets, not getBoundingClientRect: these elements are moving in while the threads are measured.
       const at = (el: HTMLElement): V => {
@@ -60,13 +61,17 @@
       ey = cy + ry * 1.2;
       pins = [...root.querySelectorAll<HTMLElement>('[data-pin]')].map(at);
       ends = nodes.map(at);
+      // Stacked, the threads come down beside the cards and turn in, the first card's thread nearest so none cross.
+      stacked = !matchMedia('(min-width: 64rem)').matches;
+      inward = document.documentElement.dir === 'rtl' ? -1 : 1;
+      cols = ends.map(([x], i) => (stacked ? x - inward * (11 + i * 11) : x));
       // The last thread drops straight onto its dot when that is almost below the tangle, instead of a tiny jog.
-      const straight = ends[2][0] - 20 * Math.sign(ends[2][0] - ends[0][0]);
+      const straight = cols[2] - 20 * Math.sign(cols[2] - cols[0]);
       trunk = Math.abs(straight - cx) < 60 ? straight : cx;
       // Side by side, the threads part under the section title. Stacked, they move to the margin above it.
       const title = root.querySelector<HTMLElement>('#services h2')!;
       const [mid, half] = [at(title)[1], title.offsetHeight / 2];
-      fan = matchMedia('(min-width: 64rem)').matches ? [mid + half, ends[0][1]] : [ey, mid - half - 8];
+      fan = stacked ? [ey, mid - half - 8] : [mid + half, ends[0][1]];
       const dpr = Math.min(devicePixelRatio, 2);
       [canvas.width, canvas.height] = [w * dpr, h * dpr];
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -77,8 +82,8 @@
     const thread = (i: number, loose: number): P[] => {
       const [a, turns, f, phase, tilt, first, last] = loops[i];
       const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
-      const [pin, node] = [pins[i], ends[i]];
-      const ex = trunk + (i - 1) * 20 * Math.sign(ends[2][0] - ends[0][0]);
+      const [pin, node, col] = [pins[i], ends[i], cols[i]];
+      const ex = trunk + (i - 1) * 20 * Math.sign(cols[2] - cols[0]);
       const loop = (u: number): V => {
         const t = a + turns * 2 * Math.PI * u;
         const [ox, oy] = [0.6 * Math.cos(t) + 0.4 * Math.cos(f * t + phase), 0.42 * Math.sin(t) + 0.36 * Math.sin(f * t + phase)];
@@ -93,16 +98,18 @@
           : loop(mix(first, last, (n - BEND) / (TANGLE - 2 * BEND))));
       }
       // Down, across in a lane of its own, and down again onto the dot. The thread with furthest to go turns first.
-      const lane = mix(fan[0], fan[1], (i + 1) / 4);
-      const [dx, side] = [Math.abs(node[0] - ex), Math.sign(node[0] - ex)];
+      const lane = mix(fan[0], fan[1], ((stacked ? 2 - i : i) + 1) / 4);
+      const [dx, side] = [Math.abs(col - ex), Math.sign(col - ex)];
       const r = Math.min(18, dx / 2, (fan[1] - fan[0]) / 4);
       for (let y = ey; y < lane - r; y += 6) add([ex, y]);
       const across: V[] = [];
       for (let k = 0; k <= 8; k++) { const q = (k * Math.PI) / 16; across.push([ex + side * r * (1 - Math.cos(q)), lane - r + r * Math.sin(q)]); }
       for (let x = r; x < dx - r; x += 8) across.push([ex + side * x, lane]);
-      for (let k = 0; k <= 8; k++) { const q = (k * Math.PI) / 16; across.push([node[0] - side * r * (1 - Math.sin(q)), lane + r * (1 - Math.cos(q))]); }
+      for (let k = 0; k <= 8; k++) { const q = (k * Math.PI) / 16; across.push([col - side * r * (1 - Math.sin(q)), lane + r * (1 - Math.cos(q))]); }
       across.forEach((p, n) => add(p, mix(lane - r, fan[1], n / across.length)));
-      for (let y = Math.max(fan[1], lane + r); y < node[1]; y += 6) add([node[0], y]);
+      const turn = stacked ? 10 : 0;
+      for (let y = Math.max(fan[1], lane + r); y < node[1] - turn; y += 6) add([col, y]);
+      for (let k = 0; k <= 6 && turn; k++) { const q = (k * Math.PI) / 12; add([col + inward * turn * (1 - Math.cos(q)), node[1] - turn + turn * Math.sin(q)]); }
       add(node);
       return out;
     };

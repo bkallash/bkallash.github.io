@@ -9,6 +9,8 @@ export interface Drawing {
   cuts: { fill: string; pts: Pt[] }[];
   /** Small extra strokes that are not part of the one line. */
   extra?: string;
+  /** Height at which the line runs in from the edge of the window. */
+  runsIn?: number;
 }
 
 const f = (n: number) => +n.toFixed(1);
@@ -45,20 +47,13 @@ function leaf(x: number, y: number, angle: number, len: number, w: number): Pt[]
   return [at(0, 0, 1), at(0.3, -w * 0.8), at(0.62, -w * 0.75), at(1, 0, 1), at(0.62, w * 0.75), at(0.3, w * 0.8), at(0, 0, 1)];
 }
 
-/* A tangle that runs out into one straight line, for the contact section. */
-const thread: Drawing = {
-  w: 1000,
-  h: 150,
-  line: [
-    [0, 19],
-    // The loops start and stop where they already head right, so both ends run on without a kink.
-    ...Array.from({ length: 64 }, (_, i) => {
-      const t = 3.96 + (i * 19.49) / 63;
-      return [170 + i * 1.1 + 74 * Math.cos(t) + 46 * Math.cos(2.62 * t + 0.4), 75 + 34 * Math.sin(t) + 32 * Math.sin(2.62 * t + 0.4)];
-    }),
-    [440, 75], [1000, 75],
-  ],
-  cuts: [],
+/* Paper plane, for the contact section: the line ends in a message sent. */
+const plane: Drawing = {
+  w: 420,
+  h: 260,
+  line: [[0, 214], [14, 214], [76, 218], [140, 200], [176, 146], [150, 108], [116, 130], [128, 180], [190, 196], [262, 164], [296, 128, 1], [404, 24, 1], [232, 84, 1], [276, 118, 1], [404, 24, 1], [330, 172, 1], [296, 128, 1], [292, 176, 1], [312, 150, 1]],
+  cuts: [{ fill: 'cream', pts: [[226, 78, 1], [414, 14, 1], [336, 182, 1], [300, 138, 1], [288, 184, 1], [276, 122, 1]] }],
+  runsIn: 214,
 };
 
 /* Olive branch, for the About page. */
@@ -74,5 +69,5 @@ const olive: Drawing = (() => {
   };
 })();
 
-export const art = { thread, olive };
+export const art = { plane, olive };
 export type ArtName = keyof typeof art;

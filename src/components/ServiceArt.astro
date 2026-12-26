@@ -1,65 +1,98 @@
 ---
-// Line drawings, one per service. Parts appear in order (--s) as the drawing scrolls into view.
+// Line drawings, one per service. Side by side, the card's thread comes in at the top (x 160) and becomes part of the drawing.
+// Parts appear in order (--s) as the drawing scrolls into view.
 interface Props {
   name: 'answers' | 'agents' | 'product';
 }
 const { name } = Astro.props;
+const spark = (x: number, y: number, r: number) => `M${x} ${y - r}q${r * 0.18} ${r * 0.82} ${r} ${r}q${-r * 0.82} ${r * 0.18} ${-r} ${r}q${-r * 0.18} ${-r * 0.82} ${-r} ${-r}q${r * 0.82} ${-r * 0.18} ${r} ${-r}z`;
 ---
 
 <div class="art" aria-hidden="true">
-  <svg viewBox="0 0 320 170" class="block w-full rtl:-scale-x-100">
+  <svg viewBox="0 0 320 204" class="block w-full rtl:-scale-x-100">
     {name === 'answers' && (
       <>
-        <path class="pop paper" style="--s:1" d="M212 24h76v128h-76z" />
-        <path class="pop" style="--s:1" d="M206 18h76v128h-76z" />
-        <path class="pop soft" style="--s:2" d="M219 36h50M219 50h40M219 102h50M219 116h34M219 130h44" />
-        <path class="pop accent" style="--s:4" d="M214 63h60v24h-60z" />
-        <path class="pop" style="--s:4" d="M222 71h44M222 79h28" />
-        <path class="draw accent-line" style="--s:5" pathLength="1" d="M214 75h-20q-12 0-12 12v15q0 12-12 12h-8" />
-        <path class="pop" style="--s:0" d="M42 24h104a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9H56l-14 10V60a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9z" />
-        <path class="pop soft" style="--s:0" d="M50 42h70" />
-        <path class="pop" style="--s:6" d="M34 96h112M34 114h84" />
-        <path class="pop accent" style="--s:6" d="M130 106h32v16h-32z" />
+        <path class="draw flow feed" style="--s:0" pathLength="1" d="M160 0v45q0 12-12 12h-20" />
+        <g class="pop" style="--s:1">
+          <path d="M38 40h80a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H54l-12 9V73a10 10 0 0 1-14-9V50a10 10 0 0 1 10-10z" />
+          <path class="soft" d="M44 57h56" />
+        </g>
+        <path class="pop soft" style="--s:2" d="M222 34h58l18 18v98" />
+        <g class="pop" style="--s:2">
+          <path class="paper" d="M214 51h82v125h-82z" />
+          <path d="M208 45h58l20 20v104h-78zM266 45v20h20" />
+          <path class="soft" d="M220 63h30M220 78h44M220 134h52M220 146h38M220 158h46" />
+        </g>
+        <g class="pop" style="--s:4">
+          <path class="accent" d="M214 90h66v30h-66z" />
+          <path class="on" d="M223 101h46M223 110h30" />
+        </g>
+        <path class="draw flow" style="--s:5" pathLength="1" d="M214 105h-24q-12 0-12 12v25q0 12-12 12h-16" />
+        <g class="pop" style="--s:6">
+          <path class="paper" d="M34 108h122v68H34z" />
+          <path d="M38 102h102a10 10 0 0 1 10 10v48a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10v-48a10 10 0 0 1 10-10z" />
+          <path d="M42 119h88M42 133h72" />
+        </g>
+        <g class="pop" style="--s:7">
+          <rect class="accent" x="100" y="146" width="50" height="16" rx="3" />
+          <path class="on" d="M109 154h32" />
+        </g>
       </>
     )}
     {name === 'agents' && (
       <>
+        <path class="draw flow feed" style="--s:0" pathLength="1" d="M160 0v26" />
+        <circle class="pop accent" style="--s:0" cx="160" cy="46" r="20" />
+        <path class="pop on fill" style="--s:0" d={spark(160, 46, 11)} />
+        <path class="draw flow" style="--s:1" pathLength="1" d="M140 46H76q-12 0-12 12v24" />
+        <path class="draw flow" style="--s:1" pathLength="1" d="M160 66v16" />
+        <path class="draw flow" style="--s:1" pathLength="1" d="M180 46h64q12 0 12 12v24" />
         {[
-          { y: 32, split: 'M54 85h14q14 0 14-14v-25q0-14 14-14h23', join: 'M151 32h23q14 0 14 14v25q0 14 14 14h14' },
-          { y: 85, split: 'M54 85h65', join: 'M151 85h65' },
-          { y: 138, split: 'M54 85h14q14 0 14 14v25q0 14 14 14h23', join: 'M151 138h23q14 0 14-14v-25q0-14 14-14h14' },
-        ].map(({ y, split, join }, i) => (
-          <>
-            <path class="draw soft" style="--s:1" pathLength="1" d={split} />
-            <circle class="pop paper" style={`--s:${2 + i * 0.5}`} cx="138" cy={y + 3} r="16" />
-            <g class="pop" style={`--s:${2 + i * 0.5}`}>
-              <circle cx="135" cy={y} r="16" />
-              <path class="upright" d={`m129 ${y} 4 5 8-10`} />
-            </g>
-            <path class="draw soft" style="--s:3.5" pathLength="1" d={join} />
-          </>
+          { x: 64, d: 'M51 97h26v18H51zM51 98l13 10 13-10' },
+          { x: 160, d: 'M150 93h13l7 7v19h-20zM155 105h10M155 111h7' },
+          { x: 256, d: 'M244 97h24v20h-24zM244 104h24M250 93v6M262 93v6' },
+        ].map(({ x, d }, i) => (
+          <g class="pop" style={`--s:${2.5 + i * 0.5}`}>
+            <rect class="paper" x={x - 18} y="88" width="46" height="46" rx="9" />
+            <rect class="tile" x={x - 23} y="83" width="46" height="46" rx="9" />
+            <path d={d} />
+          </g>
         ))}
-        <circle class="pop accent" style="--s:0" cx="36" cy="85" r="18" />
-        <g class="pop" style="--s:5">
-          <circle cx="234" cy="85" r="18" />
-          <circle cx="234" cy="80" r="4.5" />
-          <path d="M225 95q1-8 9-8t9 8" />
+        <path class="draw soft" style="--s:4" pathLength="1" d="M87 106h50" />
+        <path class="draw soft" style="--s:4" pathLength="1" d="M183 106h50" />
+        <path class="draw flow" style="--s:5" pathLength="1" d="M64 129v32q0 12 12 12h62" />
+        <path class="draw flow" style="--s:5" pathLength="1" d="M160 129v22" />
+        <path class="draw flow" style="--s:5" pathLength="1" d="M256 129v32q0 12-12 12h-62" />
+        <g class="pop" style="--s:6">
+          <circle class="tile" cx="160" cy="173" r="22" />
+          <circle cx="160" cy="167" r="5.5" />
+          <path d="M149 184q2-9 11-9t11 9" />
         </g>
-        <path class="draw soft" style="--s:6" pathLength="1" d="M252 85h28" />
-        <circle class="pop accent" style="--s:7" cx="289" cy="85" r="8" />
+        <g class="pop upright" style="--s:7">
+          <circle class="accent" cx="178" cy="157" r="9" />
+          <path class="on" d="m174 157 3 3.5 5.5-6.5" />
+        </g>
       </>
     )}
     {name === 'product' && (
       <>
-        <path class="pop paper" style="--s:0" d="M52 22h228v136h-228z" />
-        <rect class="pop" style="--s:0" x="46" y="16" width="228" height="136" rx="7" />
-        <path class="pop" style="--s:0" d="M46 38h228M60 27h.01M71 27h.01M82 27h.01" />
-        <path class="pop soft" style="--s:1" d="M62 58h34M62 74h26M62 90h30M62 106h22M112 38v114" />
-        <path class="pop soft" style="--s:2" d="M128 56h72M128 70h52" />
-        <path class="pop accent" style="--s:4" d="M178 84h82v54h-82z" />
-        <path class="pop" style="--s:4" d="M178 84h82v54h-82z" />
-        <path class="pop" style="--s:5" d="M190 100h44M190 112h30" />
-        <path class="pop" style="--s:6" d="M246 119v12M240 125h12" />
+        <rect class="pop paper" style="--s:0" x="38" y="40" width="256" height="142" rx="9" />
+        <rect class="pop" style="--s:0" x="32" y="33" width="256" height="142" rx="9" />
+        <path class="pop" style="--s:0" d="M32 55h256M46 44h.01M56 44h.01M66 44h.01" />
+        <path class="pop soft" style="--s:1" d="M46 73h30M46 88h22M46 103h26M46 118h18M92 55v120" />
+        <path class="pop soft" style="--s:2" d="M108 73h34M108 88h44M108 106h46v53h-46z" />
+        <path class="pop soft" style="--s:2" d="m108 146 13-14 10 8 23-24" />
+        <path class="draw flow feed" style="--s:0" pathLength="1" d="M160 0v60q0 12 12 12h38q12 0 12 12v4" />
+        <g class="pop" style="--s:4">
+          <rect class="paper" x="176" y="95" width="104" height="76" rx="7" />
+          <rect class="accent" x="170" y="88" width="104" height="76" rx="7" />
+          <path class="on fill" d={spark(190, 108, 10)} />
+          <path class="on" d="M208 108h50" />
+        </g>
+        <g class="pop" style="--s:5">
+          <path class="on" d="M182 130h74M182 143h46" />
+        </g>
+        <path class="pop upright cursor" style="--s:7" d="m252 138 5 25 6-8 10-1z" />
       </>
     )}
   </svg>
@@ -68,11 +101,17 @@ const { name } = Astro.props;
 <style>
   .art { view-timeline-name: --art; }
   svg { fill: none; stroke: var(--color-cream); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .soft { opacity: .5; }
-  .paper { fill: #fff3df14; stroke: none; }
+  .soft { opacity: .45; }
+  .paper { fill: #fff3df12; stroke: none; }
+  .tile { fill: #181b38; }
   .accent { fill: var(--c); stroke: none; }
-  .accent-line { stroke: var(--c); }
-  /* The drawing mirrors in Arabic; ticks must not. */
+  .on { stroke: var(--color-bg); stroke-width: 2; }
+  .fill { fill: var(--color-bg); stroke: none; }
+  .flow { stroke: var(--c); stroke-width: 2.25; }
+  .cursor { fill: var(--color-cream); stroke: var(--color-bg); }
+  /* Stacked, the thread reaches the card from the side instead. */
+  @media (max-width: 63.99rem) { .feed { display: none; } }
+  /* The drawing mirrors in Arabic; ticks and the pointer must not. */
   :global([dir='rtl']) .upright { transform-box: fill-box; transform-origin: center; scale: -1 1; }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -80,12 +119,14 @@ const { name } = Astro.props;
         animation-timing-function: ease-out;
         animation-fill-mode: both;
         animation-timeline: --art;
-        animation-range: cover calc(12% + var(--s) * 3.2%) cover calc(24% + var(--s) * 3.2%);
+        animation-range: cover calc(12% + var(--s) * 3%) cover calc(24% + var(--s) * 3%);
       }
       .draw { stroke-dasharray: 1; animation-name: trace; }
       .pop { animation-name: pop; }
     }
+    /* Pointing at the card runs its thread through the drawing again. */
+    :global(.service:hover) .flow { stroke-dasharray: 1; animation: trace .9s cubic-bezier(.5, 0, .2, 1) calc(var(--s) * 110ms) both; }
   }
-  @keyframes trace { from { stroke-dashoffset: 1; } }
+  @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
 </style>
