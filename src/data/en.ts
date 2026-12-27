@@ -179,7 +179,7 @@ const en = {
     ],
     experience: 'Experience',
     jobs: [
-      { name: 'AI Engineer, freelance', place: 'Itqan Consulting, Jeddah, Saudi Arabia', when: 'Sep 2026 to now', text: 'I designed and built Folio, an AI system for a consulting firm. It reads scanned invoices, sends doubtful ones to a person, and answers staff questions about Saudi tax rules in Arabic with the source beside each point.', projects: ['invoice-ocr', 'zakat-chat'] },
+      { name: 'AI Engineer, freelance', place: 'Itqan Consulting, Jeddah, Saudi Arabia', when: '2 months', text: 'I designed and built Folio, an AI system for a consulting firm. It reads scanned invoices, sends doubtful ones to a person, and answers staff questions about Saudi tax rules in Arabic with the source beside each point.', projects: ['invoice-ocr', 'zakat-chat'] },
       { name: 'My own AI products', place: 'Personal projects', when: '', text: 'I build products of my own to try ideas end to end: a CV writer that works inside Claude, ChatGPT and Gemini, a writing coach with seven AI reviewers, and smaller tools for forms, films and receipts.', projects: ['cv-tailor'] },
     ],
     education: 'Education and training',
